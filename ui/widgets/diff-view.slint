@@ -79,19 +79,39 @@ component DiffLineRow inherits Rectangle {
         }
     }
 
+    // First and last row of a difference block: framed like a Meld chunk
+    in property <bool> block-start: false;
+    in property <bool> block-end: false;
+
+    property <color> edge: status == 3 ? ThemeColors.text-modified-edge : status == 4 ? ThemeColors.text-moved-edge : ThemeColors.text-oneside-edge;
+
+    if root.block-start : Rectangle {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: 1px;
+        background: root.edge;
+    }
+    if root.block-end : Rectangle {
+        x: 0px;
+        y: root.height - 1px;
+        width: root.width;
+        height: 1px;
+        background: root.edge;
+    }
+
     // F6: not just `text: root.text` on ti — typing replaces that binding, so a row rewritten from Rust (the split head) would keep showing the old text.
     changed text => { ti.text = root.text; }
 
     background: is-current ? current-bg
               : is-selected ? Palette.accent-background.transparentize(0.6)
               : is-search-match ? ThemeColors.search-match-bg
-              : status == 1 ? ThemeColors.added-bg
-              : status == 2 ? ThemeColors.removed-bg
-              : status == 3 ? ThemeColors.modified-bg
-              : status == 4 ? ThemeColors.moved-bg
+              : status == 1 || status == 2 ? ThemeColors.text-oneside-bg
+              : status == 3 ? ThemeColors.text-modified-bg
+              : status == 4 ? ThemeColors.text-moved-bg
               : Palette.background;
 
-    property <color> current-bg: status == 1 ? ThemeColors.added-bg-current : status == 2 ? ThemeColors.removed-bg-current : status == 3 ? ThemeColors.modified-bg-current : status == 4 ? ThemeColors.moved-bg-current : Palette.background.darker(0.05);
+    property <color> current-bg: status == 1 || status == 2 ? ThemeColors.text-oneside-bg-current : status == 3 ? ThemeColors.text-modified-bg-current : status == 4 ? ThemeColors.text-moved-bg-current : Palette.background.darker(0.05);
 
     HorizontalLayout {
         padding-left: 4px;
@@ -208,10 +228,9 @@ component LocationPane inherits Rectangle {
         width: parent.width - 2px;
         background: line.status == 0 ? transparent :
                     line.is-current-diff ? ThemeColors.location-current :
-                    line.status == 1 ? ThemeColors.added-fg :
-                    line.status == 2 ? ThemeColors.removed-fg :
-                    line.status == 3 ? ThemeColors.modified-fg :
-                    line.status == 4 ? ThemeColors.moved-fg : transparent;
+                    line.status == 1 || line.status == 2 ? ThemeColors.text-oneside-edge :
+                    line.status == 3 ? ThemeColors.text-modified-edge :
+                    line.status == 4 ? ThemeColors.text-moved-edge : transparent;
     }
 }
 
@@ -412,6 +431,8 @@ export component DiffView inherits Rectangle {
                         is-selected: line.is-selected;
                         highlight-type: line.highlight;
                         diff-idx: line.diff-index;
+                        block-start: line.diff-index >= 0 && (idx == 0 || root.left-lines[idx - 1].diff-index != line.diff-index);
+                        block-end: line.diff-index >= 0 && (idx + 1 >= root.left-lines.length || root.left-lines[idx + 1].diff-index != line.diff-index);
                         show-line-no: root.show-line-numbers;
                         text-font-size: root.editor-font-size;
                         word-diff: root.show-word-diff ? line.word-diff : "";
@@ -467,6 +488,8 @@ export component DiffView inherits Rectangle {
                         is-selected: line.is-selected;
                         highlight-type: line.highlight;
                         diff-idx: line.diff-index;
+                        block-start: line.diff-index >= 0 && (idx == 0 || root.right-lines[idx - 1].diff-index != line.diff-index);
+                        block-end: line.diff-index >= 0 && (idx + 1 >= root.right-lines.length || root.right-lines[idx + 1].diff-index != line.diff-index);
                         show-line-no: root.show-line-numbers;
                         text-font-size: root.editor-font-size;
                         word-diff: root.show-word-diff ? line.word-diff : "";
@@ -686,6 +709,8 @@ export component WrapDiffView inherits Rectangle {
                         is-selected: line.is-selected;
                         highlight-type: line.highlight;
                         diff-idx: line.diff-index;
+                        block-start: line.diff-index >= 0 && (idx == 0 || root.left-lines[idx - 1].diff-index != line.diff-index);
+                        block-end: line.diff-index >= 0 && (idx + 1 >= root.left-lines.length || root.left-lines[idx + 1].diff-index != line.diff-index);
                         show-line-no: root.show-line-numbers;
                         text-font-size: root.editor-font-size;
                         word-diff: root.show-word-diff ? line.word-diff : "";
@@ -717,6 +742,8 @@ export component WrapDiffView inherits Rectangle {
                         is-selected: line.is-selected;
                         highlight-type: line.highlight;
                         diff-idx: line.diff-index;
+                        block-start: line.diff-index >= 0 && (idx == 0 || root.right-lines[idx - 1].diff-index != line.diff-index);
+                        block-end: line.diff-index >= 0 && (idx + 1 >= root.right-lines.length || root.right-lines[idx + 1].diff-index != line.diff-index);
                         show-line-no: root.show-line-numbers;
                         text-font-size: root.editor-font-size;
                         word-diff: root.show-word-diff ? line.word-diff : "";

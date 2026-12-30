@@ -29,6 +29,21 @@ export global ThemeColors {
     out property <color> modified-fg: dark ? #d4b030 : #b08800;
     out property <color> moved-fg: dark ? #7090d0 : #3b5998;
 
+    // --- 2-way text view, after Meld's color schemes ---
+    // Text on one side only (added or removed) is green, modified text is blue.
+    // Meld has no moved blocks: purple keeps them apart.
+    out property <color> text-oneside-bg: dark ? #123806 : #d0ffa3;
+    out property <color> text-oneside-bg-current: dark ? #245515 : #a5ff4c;
+    out property <color> text-oneside-edge: dark ? #245515 : #a5ff4c;
+    out property <color> text-modified-bg: dark ? #003266 : #bdddff;
+    out property <color> text-modified-bg-current: dark ? #0053a6 : #8ac2ff;
+    out property <color> text-modified-edge: dark ? #0053a6 : #65b2ff;
+    out property <color> text-moved-bg: dark ? #2e1f4d : #ead9ff;
+    out property <color> text-moved-bg-current: dark ? #4b327d : #d2b0ff;
+    out property <color> text-moved-edge: dark ? #4b327d : #b98aff;
+    // Changed words inside a line
+    out property <color> text-inline: dark ? #24527e : #8ac2ff;
+
     // --- 3-way merge status colors ---
     // LeftChanged (blue)
     out property <color> left-changed-bg: dark ? #1a2a3a : #e0e8ff;

@@ -1741,13 +1741,13 @@ export component MainWindow inherits Window {
                         spacing: 0;
                         Rectangle {
                             height: 14px;
-                            background: ThemeColors.removed-bg;
+                            background: Palette.background.darker(0.05);
                             Text {
                                 x: 4px;
                                 text: "Left";
                                 font-size: 10px;
                                 font-weight: 600;
-                                color: ThemeColors.removed-fg;
+                                color: Palette.foreground;
                                 vertical-alignment: center;
                             }
                         }
@@ -1755,15 +1755,15 @@ export component MainWindow inherits Window {
                             viewport-y: root.detail-left-scroll-y;
                             for line in root.detail-left-lines: Rectangle {
                                 height: (root.opt-font-size + 2) * 1px;
-                                background: line.status == 3 ? ThemeColors.modified-bg-current :
-                                            line.status == 4 ? ThemeColors.moved-bg-current :
-                                            ThemeColors.removed-bg-current;
+                                background: line.status == 3 ? ThemeColors.text-modified-bg :
+                                            line.status == 4 ? ThemeColors.text-moved-bg :
+                                            ThemeColors.text-oneside-bg;
                                 HorizontalLayout {
                                     spacing: 0;
                                     alignment: start;
                                     padding-left: 4px;
                                     for seg in line.segments: Rectangle {
-                                        background: seg.is-changed && root.show-word-diff ? ThemeColors.removed-fg.transparentize(0.7) : transparent;
+                                        background: seg.is-changed && root.show-word-diff ? ThemeColors.text-inline : transparent;
                                         border-radius: 2px;
                                         Text {
                                             text: seg.text;
@@ -1823,13 +1823,13 @@ export component MainWindow inherits Window {
                         spacing: 0;
                         Rectangle {
                             height: 14px;
-                            background: ThemeColors.added-bg;
+                            background: Palette.background.darker(0.05);
                             Text {
                                 x: 4px;
                                 text: "Right";
                                 font-size: 10px;
                                 font-weight: 600;
-                                color: ThemeColors.added-fg;
+                                color: Palette.foreground;
                                 vertical-alignment: center;
                             }
                         }
@@ -1837,15 +1837,15 @@ export component MainWindow inherits Window {
                             viewport-y: root.detail-right-scroll-y;
                             for line in root.detail-right-lines: Rectangle {
                                 height: (root.opt-font-size + 2) * 1px;
-                                background: line.status == 3 ? ThemeColors.modified-bg-current :
-                                            line.status == 4 ? ThemeColors.moved-bg-current :
-                                            ThemeColors.added-bg-current;
+                                background: line.status == 3 ? ThemeColors.text-modified-bg :
+                                            line.status == 4 ? ThemeColors.text-moved-bg :
+                                            ThemeColors.text-oneside-bg;
                                 HorizontalLayout {
                                     spacing: 0;
                                     alignment: start;
                                     padding-left: 4px;
                                     for seg in line.segments: Rectangle {
-                                        background: seg.is-changed && root.show-word-diff ? ThemeColors.added-fg.transparentize(0.7) : transparent;
+                                        background: seg.is-changed && root.show-word-diff ? ThemeColors.text-inline : transparent;
                                         border-radius: 2px;
                                         Text {
                                             text: seg.text;
