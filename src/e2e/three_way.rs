@@ -3,6 +3,7 @@
 use slint::platform::Key;
 
 use super::harness::{App, Pane};
+use super::two_way::{lay_out, top_line};
 
 // コンフリクト 2 件（行 1, 3）
 const BASE: &str = "top\nx\nmid\ny\nend\n";
@@ -231,4 +232,29 @@ fn adopt_all_can_be_undone_and_redone() {
     assert!(!statuses(&app).contains(&CONFLICT));
     save_base(&app);
     assert_eq!(app.file("b.txt"), RIGHT);
+}
+
+#[test]
+fn page_keys_scroll_the_three_panes() {
+    // What: 3-way でも PageDown / PageUp で 1 画面ずつ送る。
+    let mut base = String::new();
+    let mut right = String::new();
+    for i in 0..600 {
+        base += &format!("s{i}\n");
+        right += &format!("{}{i}\n", if i == 500 { "R" } else { "s" });
+    }
+    let app = open_with("3way-page-keys", &base, &base, &right);
+    lay_out(&app);
+    let origin = app.rows(Pane::Left)[0].absolute_position().y - 1.0;
+    app.click_line(Pane::Left, "s1");
+
+    app.press(&[], Key::PageDown);
+    let first = top_line(&app, origin);
+    app.press(&[], Key::PageDown);
+    assert!(first > 5, "{first}");
+    assert!(top_line(&app, origin) > first + 5);
+
+    app.press(&[], Key::PageUp);
+    app.press(&[], Key::PageUp);
+    assert_eq!(top_line(&app, origin), 0);
 }

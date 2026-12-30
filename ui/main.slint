@@ -290,6 +290,8 @@ export component MainWindow inherits Window {
     // Scroll control for diff view (in pixels, negative = scroll down)
     in-out property <length> diff-scroll-y: 0px;
     in-out property <int> diff-scroll-request-row: -1;
+    // Pages to scroll the text view by (Page Up / Page Down), reset to 0 by the view
+    in-out property <int> page-request: 0;
     // Row index to focus in the inline edit TextInput (-1 = none)
     in-out property <int> diff-edit-focus-row: -1;
     in-out property <int> diff-edit-focus-right-row: -1;
@@ -971,6 +973,15 @@ export component MainWindow inherits Window {
                     return accept;
                 }
             }
+            // Page Up / Page Down: scroll the text views by a screen. Here because the row TextInput sees the keys first.
+            if (event.text == Key.PageUp || event.text == Key.PageDown)
+                && !event.modifiers.alt && !event.modifiers.control && !event.modifiers.meta
+                && (root.view-mode == 0 || root.view-mode == 3) {
+                root.page-request += event.text == Key.PageDown ? 1 : -1;
+                // The focused row scrolls out of the list and is destroyed; Slint drops keys while nothing has focus
+                shortcuts.focus();
+                return accept;
+            }
             // Alt + arrow for diff navigation
             if event.modifiers.alt {
                 if event.text == Key.DownArrow {
@@ -1434,6 +1445,7 @@ export component MainWindow inherits Window {
 
         if root.view-mode == 0 && !root.opt-word-wrap : DiffView {
             scroll-row <=> root.diff-scroll-request-row;
+            page-request <=> root.page-request;
             left-lines: root.left-lines;
             right-lines: root.right-lines;
             current-diff-index: root.current-diff-index;
@@ -1482,6 +1494,7 @@ export component MainWindow inherits Window {
 
         if root.view-mode == 0 && root.opt-word-wrap : WrapDiffView {
             scroll-row <=> root.diff-scroll-request-row;
+            page-request <=> root.page-request;
             left-lines: root.left-lines;
             right-lines: root.right-lines;
             current-diff-index: root.current-diff-index;
@@ -1605,6 +1618,7 @@ export component MainWindow inherits Window {
         }
 
         if root.view-mode == 3 : DiffView3Way {
+            page-request <=> root.page-request;
             scroll-y <=> root.diff-scroll-y;
             left-lines: root.left-lines;
             middle-lines: root.middle-lines;

@@ -361,6 +361,21 @@ export component DiffView inherits Rectangle {
     // Right list scroll — exposed so we can detect user-initiated right-pane scroll
     in-out property <length> right-scroll-y <=> right-list.viewport-y;
 
+    // Page Up / Page Down: one screen less two lines, so that some context stays visible
+    in-out property <int> page-request: 0;
+    changed page-request => {
+        if root.page-request != 0 {
+            let line = (root.editor-font-size + 2) * 1px;
+            let step = Math.max(line, left-list.visible-height - 2 * line);
+            let lowest = left-list.visible-height - left-list.viewport-height;
+            let y = Math.min(0px, Math.max(lowest, left-list.viewport-y - root.page-request * step));
+            root.scroll-row = -1;
+            left-list.viewport-y = y;
+            right-list.viewport-y = y;
+            root.page-request = 0;
+        }
+    }
+
     // Row to show once the view exists (-1 = none), set when word wrap is turned off.
     // The first layout of a new list resets its position, so apply it until it holds.
     in-out property <int> scroll-row: -1;
@@ -658,6 +673,20 @@ export component WrapDiffView inherits Rectangle {
     property <int> misses: 0;
     property <bool> located: false;
     property <bool> aligned: false;
+
+    // Page Up / Page Down: one screen less two lines, so that some context stays visible
+    in-out property <int> page-request: 0;
+    changed page-request => {
+        if root.page-request != 0 {
+            let line = (root.editor-font-size + 2) * 1px;
+            let step = Math.max(line, rows-list.visible-height - 2 * line);
+            let lowest = rows-list.visible-height - rows-list.viewport-height;
+            let y = Math.min(0px, Math.max(lowest, rows-list.viewport-y - root.page-request * step));
+            root.scroll-row = -1;
+            rows-list.viewport-y = y;
+            root.page-request = 0;
+        }
+    }
 
     changed scroll-row => { root.restart-seek(); }
     init => { root.restart-seek(); }

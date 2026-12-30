@@ -242,6 +242,21 @@ export component DiffView3Way inherits Rectangle {
     callback move-focus-up(/* row */ int, /* pane */ int);
     callback move-focus-down(/* row */ int, /* pane */ int);
 
+    // Page Up / Page Down: one screen less two lines, so that some context stays visible
+    in-out property <int> page-request: 0;
+    changed page-request => {
+        if root.page-request != 0 {
+            let line = (root.editor-font-size + 2) * 1px;
+            let step = Math.max(line, left-list.visible-height - 2 * line);
+            let lowest = left-list.visible-height - left-list.viewport-height;
+            let y = Math.min(0px, Math.max(lowest, left-list.viewport-y - root.page-request * step));
+            left-list.viewport-y = y;
+            base-list.viewport-y = y;
+            right-list.viewport-y = y;
+            root.page-request = 0;
+        }
+    }
+
     // 3 ペインのスクロールを双方向に同期する。左への一方向の束縛にしないのは、
     // 中央や右を直接スクロールした時点で束縛が外れ、以後ずれたままになるため。
     in-out property <length> scroll-y <=> left-list.viewport-y;

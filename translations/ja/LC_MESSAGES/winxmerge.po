@@ -815,6 +815,12 @@ msgstr "最初の差分"
 msgid "Last diff"
 msgstr "最後の差分"
 
+msgid "Scroll up one page"
+msgstr "1ページ上へスクロール"
+
+msgid "Scroll down one page"
+msgstr "1ページ下へスクロール"
+
 msgid "Copy block to right"
 msgstr "ブロックを右へコピー"
 

@@ -87,6 +87,8 @@ jobs:
             winxmerge-qt-linux-x86_64.tar.gz
 
   build-macos:
+    # Needs the Apple signing secrets, which only the upstream repository has
+    if: github.repository == 'masak1yu/winxmerge'
     runs-on: macos-latest
 
     steps:
@@ -187,6 +189,8 @@ jobs:
 
   release:
     needs: [build, build-macos]
+    # Still release when the macOS job is skipped
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

@@ -250,7 +250,7 @@ fn open_wrapped(name: &str, left: &str, right: &str) -> App {
 }
 
 /// 描画の無いテストでは、要素を問い合わせたときにリストの配置が進む。
-fn lay_out(app: &App) {
+pub(super) fn lay_out(app: &App) {
     for _ in 0..30 {
         app.settle();
         app.rows(Pane::Left);
@@ -512,4 +512,52 @@ fn a_merge_which_removes_rows_updates_the_list_and_can_be_undone() {
     app.window.invoke_undo();
     assert_eq!(left_rows(&app), before);
     assert_eq!(arrows(&app, TO_LEFT).len(), 1);
+}
+
+/// 画面の先頭に見えている行の番号。`origin` は一覧の上端の y。
+pub(super) fn top_line(app: &App, origin: f32) -> usize {
+    lay_out(app);
+    app.rows(Pane::Left)
+        .iter()
+        .find(|row| row.absolute_position().y >= origin)
+        .and_then(|row| row.accessible_value())
+        .and_then(|text| text[1..].parse().ok())
+        .expect("行が画面に無い")
+}
+
+#[test]
+fn page_keys_scroll_the_text_by_a_screen() {
+    // What: PageDown / PageUp で 1 画面ずつ送る。行にカーソルがあっても、続けて押しても効く。
+    let mut left = String::new();
+    let mut right = String::new();
+    for i in 0..600 {
+        left += &format!("s{i}\n");
+        right += &format!("{}{i}\n", if i == 500 { "R" } else { "s" });
+    }
+    for wrap in [false, true] {
+        let app = App::launch(
+            &format!("page-keys-{wrap}"),
+            &[("l.txt", &left), ("r.txt", &right)],
+            &["l.txt", "r.txt"],
+        );
+        if wrap {
+            app.window.set_opt_word_wrap(true);
+            app.window.invoke_toggle_word_wrap();
+        }
+        lay_out(&app);
+        let origin = app.rows(Pane::Left)[0].absolute_position().y - 1.0;
+        app.click_line(Pane::Left, "s1");
+
+        app.press(&[], Key::PageDown);
+        let first = top_line(&app, origin);
+        app.press(&[], Key::PageDown);
+        let second = top_line(&app, origin);
+        assert!(first > 5, "word_wrap={wrap}: {first}");
+        assert!(second > first + 5, "word_wrap={wrap}: {first} {second}");
+
+        app.press(&[], Key::PageUp);
+        app.press(&[], Key::PageUp);
+        app.press(&[], Key::PageUp);
+        assert_eq!(top_line(&app, origin), 0, "word_wrap={wrap}");
+    }
 }

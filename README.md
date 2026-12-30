@@ -118,6 +118,7 @@ A cross-platform file diff comparison and merge tool inspired by WinMerge, built
 | Alt+↑ | Previous diff |
 | Alt+Home | First diff |
 | Alt+End | Last diff |
+| Page Up / Page Down | Scroll one page |
 | F2 | Next bookmark |
 | F5 | Rescan files |
 
