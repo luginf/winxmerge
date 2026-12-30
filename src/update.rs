@@ -3,8 +3,8 @@
 use std::time::Duration;
 
 /// 開くページ。応答に含まれる URL は使わない。
-pub const RELEASES_URL: &str = "https://github.com/masak1yu/winxmerge/releases/latest";
-const API_URL: &str = "https://api.github.com/repos/masak1yu/winxmerge/releases/latest";
+pub const RELEASES_URL: &str = "https://github.com/luginf/winxmerge/releases/latest";
+const API_URL: &str = "https://api.github.com/repos/luginf/winxmerge/releases/latest";
 const TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_RESPONSE_BYTES: u64 = 1024 * 1024;
 
@@ -139,9 +139,8 @@ pub fn download(version: &str) -> Result<Box<dyn std::io::Read + Send>, String> 
         .user_agent("winxmerge")
         .build()
         .into();
-    let url = format!(
-        "https://github.com/masak1yu/winxmerge/releases/download/v{version}/{PACKAGE_NAME}"
-    );
+    let url =
+        format!("https://github.com/luginf/winxmerge/releases/download/v{version}/{PACKAGE_NAME}");
     let response = agent.get(&url).call().map_err(|e| e.to_string())?;
     Ok(Box::new(response.into_body().into_reader()))
 }
