@@ -1,6 +1,6 @@
 //! TESTING.md 3 章: 2-way の差分移動とコピー。
 
-use i_slint_backend_testing::ElementQuery;
+use i_slint_backend_testing::{ElementHandle, ElementQuery};
 use slint::ComponentHandle;
 use slint::platform::{Key, WindowEvent};
 
@@ -402,4 +402,78 @@ fn tooltips_can_be_turned_off_and_stay_off() {
 
     app.restart(&["l.txt", "r.txt"]);
     assert!(!app.window.get_opt_show_tooltips());
+}
+
+/// 画面の上から順に `index` 番目の、指定した向きの矢印を押す。
+fn click_arrow(app: &App, label: &str, index: usize) {
+    let mut arrows = arrows(app, label);
+    arrows.sort_by(|a, b| a.absolute_position().y.total_cmp(&b.absolute_position().y));
+    app.click(&arrows[index]);
+}
+
+fn arrows(app: &App, label: &str) -> Vec<ElementHandle> {
+    app.elements("DiffLineRow::merge-arrow")
+        .into_iter()
+        .filter(|e| e.accessible_label().as_deref() == Some(label))
+        .collect()
+}
+
+const TO_RIGHT: &str = "Copy block to right";
+const TO_LEFT: &str = "Copy block to left";
+
+#[test]
+fn merge_arrows_copy_their_own_block_and_stay() {
+    // What: ブロックの矢印はそのブロックだけを矢印の向きへ写し、次の差分は現在にしない。
+    let app = open("arrows");
+    assert_eq!(arrows(&app, TO_RIGHT).len(), 3);
+    assert_eq!(arrows(&app, TO_LEFT).len(), 3);
+
+    click_arrow(&app, TO_RIGHT, 1);
+    assert_eq!(app.text(Pane::Right), "b1\ns1\na2\ns2\nb3\n");
+    assert_eq!(current(&app), -1);
+
+    // 先頭行のブロック
+    click_arrow(&app, TO_LEFT, 0);
+    assert_eq!(app.text(Pane::Left), "b1\ns1\na2\ns2\na3\n");
+    assert_eq!(arrows(&app, TO_RIGHT).len(), 1);
+}
+
+/// 右にだけある 2 行のブロックは、右ペインの矢印 1 つで左へ写せる。
+fn check_one_side_block(app: &App) {
+    lay_out(app);
+    assert_eq!(arrows(app, TO_RIGHT).len(), 0);
+    assert_eq!(arrows(app, TO_LEFT).len(), 1);
+    click_arrow(app, TO_LEFT, 0);
+    assert_eq!(app.text(Pane::Left), "s1\nx\ny\ns2\n");
+}
+
+#[test]
+fn a_block_on_one_side_has_an_arrow_on_that_side_only() {
+    // What: 片側だけにある行のブロックは、本文のある側にだけ矢印を 1 つ出す。
+    let app = App::launch(
+        "arrow-oneside",
+        &[("l.txt", "s1\ns2\n"), ("r.txt", "s1\nx\ny\ns2\n")],
+        &["l.txt", "r.txt"],
+    );
+    check_one_side_block(&app);
+}
+
+#[test]
+fn a_block_on_one_side_has_one_arrow_with_word_wrap() {
+    // What: 折り返し表示でも同じ。
+    check_one_side_block(&open_wrapped(
+        "arrow-oneside-wrap",
+        "s1\ns2\n",
+        "s1\nx\ny\ns2\n",
+    ));
+}
+
+#[test]
+fn merge_arrows_work_when_only_differences_are_shown() {
+    // What: Diff Only でも矢印で写せる。
+    let app = open("arrow-diff-only");
+    app.window.set_opt_diff_only(true);
+    lay_out(&app);
+    click_arrow(&app, TO_RIGHT, 2);
+    assert_eq!(app.text(Pane::Right), "b1\ns1\nb2\ns2\na3\n");
 }

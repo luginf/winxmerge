@@ -100,6 +100,14 @@ component DiffLineRow inherits Rectangle {
         background: root.edge;
     }
 
+    // Gutter for the merge arrow: 1 = on the right (left pane), -1 = on the left (right pane)
+    in property <int> arrow-side: 0;
+    in property <bool> show-arrow: false;
+    // Part of the row that is on screen, so that horizontal scrolling keeps the arrow in view
+    in property <length> visible-x: 0px;
+    in property <length> visible-width: root.width;
+    callback merge-clicked();
+
     // F6: not just `text: root.text` on ti — typing replaces that binding, so a row rewritten from Rust (the split head) would keep showing the old text.
     changed text => { ti.text = root.text; }
 
@@ -114,8 +122,8 @@ component DiffLineRow inherits Rectangle {
     property <color> current-bg: status == 1 || status == 2 ? ThemeColors.text-oneside-bg-current : status == 3 ? ThemeColors.text-modified-bg-current : status == 4 ? ThemeColors.text-moved-bg-current : Palette.background.darker(0.05);
 
     HorizontalLayout {
-        padding-left: 4px;
-        padding-right: 4px;
+        padding-left: root.arrow-side == -1 ? 18px : 4px;
+        padding-right: root.arrow-side == 1 ? 18px : 4px;
         spacing: 4px;
 
         // Line number (clickable for diff selection)
@@ -209,6 +217,31 @@ component DiffLineRow inherits Rectangle {
 
         }
     }
+
+    if root.show-arrow : merge-arrow := Rectangle {
+        x: root.arrow-side == 1 ? root.visible-x + root.visible-width - 17px : root.visible-x + 1px;
+        y: 0px;
+        width: 16px;
+        height: (root.text-font-size + 2) * 1px;
+        border-radius: 3px;
+        background: arrow-ta.has-hover ? Palette.background.darker(0.2) : Palette.background;
+        accessible-role: button;
+        accessible-label: root.arrow-side == 1 ? "Copy block to right" : "Copy block to left";
+        accessible-action-default => { root.merge-clicked(); }
+
+        Image {
+            source: root.arrow-side == 1 ? @image-url("../icons/copy-right.svg") : @image-url("../icons/copy-left.svg");
+            width: 12px;
+            height: 12px;
+            colorize: Palette.foreground;
+            image-fit: contain;
+        }
+
+        arrow-ta := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.merge-clicked(); }
+        }
+    }
 }
 
 // Location pane: minimap showing diff positions (per-pane model)
@@ -278,6 +311,8 @@ export component DiffView inherits Rectangle {
     in property <string> right-title: "Right";
     in property <[PaneLineData]> left-lines;
     in property <[PaneLineData]> right-lines;
+    // Only where copy-to-right / copy-to-left are connected
+    in property <bool> show-merge-arrows: false;
     in property <int> current-diff-index: -1;
 
     in property <bool> context-menu-enabled: true;
@@ -417,8 +452,12 @@ export component DiffView inherits Rectangle {
                 }
 
                 left-list := ListView {
-                    viewport-width: root.word-wrap-mode ? self.width : Math.max(self.width, root.max-content-width);
+                    viewport-width: root.word-wrap-mode ? self.width : Math.max(self.width, root.max-content-width + (root.show-merge-arrows ? 18px : 0px));
                     for line[idx] in left-lines: DiffLineRow {
+                        // As wide as the content: a row as wide as the list would cut long lines off
+                        width: left-list.viewport-width;
+                        visible-x: -left-list.viewport-x;
+                        visible-width: left-list.visible-width;
                         height: (root.diff-only-mode || root.diff-status-filter != 0) && line.status == 0 ? 0px
                               : root.diff-status-filter != 0 && line.status != 0 && line.status != root.diff-status-filter ? 0px
                               : (root.editor-font-size + 2) * 1px;
@@ -433,6 +472,9 @@ export component DiffView inherits Rectangle {
                         diff-idx: line.diff-index;
                         block-start: line.diff-index >= 0 && (idx == 0 || root.left-lines[idx - 1].diff-index != line.diff-index);
                         block-end: line.diff-index >= 0 && (idx + 1 >= root.left-lines.length || root.left-lines[idx + 1].diff-index != line.diff-index);
+                        arrow-side: root.show-merge-arrows ? 1 : 0;
+                        show-arrow: root.show-merge-arrows && line.diff-index >= 0 && !line.is-ghost && (idx == 0 || root.left-lines[idx - 1].diff-index != line.diff-index || root.left-lines[idx - 1].is-ghost);
+                        merge-clicked => { root.copy-to-right(line.diff-index); }
                         show-line-no: root.show-line-numbers;
                         text-font-size: root.editor-font-size;
                         word-diff: root.show-word-diff ? line.word-diff : "";
@@ -474,8 +516,12 @@ export component DiffView inherits Rectangle {
                 }
 
                 right-list := ListView {
-                    viewport-width: root.word-wrap-mode ? self.width : Math.max(self.width, root.max-content-width);
+                    viewport-width: root.word-wrap-mode ? self.width : Math.max(self.width, root.max-content-width + (root.show-merge-arrows ? 18px : 0px));
                     for line[idx] in right-lines: DiffLineRow {
+                        // As wide as the content: a row as wide as the list would cut long lines off
+                        width: right-list.viewport-width;
+                        visible-x: -right-list.viewport-x;
+                        visible-width: right-list.visible-width;
                         height: (root.diff-only-mode || root.diff-status-filter != 0) && line.status == 0 ? 0px
                               : root.diff-status-filter != 0 && line.status != 0 && line.status != root.diff-status-filter ? 0px
                               : (root.editor-font-size + 2) * 1px;
@@ -490,6 +536,9 @@ export component DiffView inherits Rectangle {
                         diff-idx: line.diff-index;
                         block-start: line.diff-index >= 0 && (idx == 0 || root.right-lines[idx - 1].diff-index != line.diff-index);
                         block-end: line.diff-index >= 0 && (idx + 1 >= root.right-lines.length || root.right-lines[idx + 1].diff-index != line.diff-index);
+                        arrow-side: root.show-merge-arrows ? -1 : 0;
+                        show-arrow: root.show-merge-arrows && line.diff-index >= 0 && !line.is-ghost && (idx == 0 || root.right-lines[idx - 1].diff-index != line.diff-index || root.right-lines[idx - 1].is-ghost);
+                        merge-clicked => { root.copy-to-left(line.diff-index); }
                         show-line-no: root.show-line-numbers;
                         text-font-size: root.editor-font-size;
                         word-diff: root.show-word-diff ? line.word-diff : "";
@@ -536,6 +585,8 @@ export component WrapDiffView inherits Rectangle {
     in property <string> right-title: "Right";
     in property <[PaneLineData]> left-lines;
     in property <[PaneLineData]> right-lines;
+    // Only where copy-to-right / copy-to-left are connected
+    in property <bool> show-merge-arrows: false;
     in property <int> current-diff-index: -1;
 
     in property <bool> context-menu-enabled: true;
@@ -711,6 +762,9 @@ export component WrapDiffView inherits Rectangle {
                         diff-idx: line.diff-index;
                         block-start: line.diff-index >= 0 && (idx == 0 || root.left-lines[idx - 1].diff-index != line.diff-index);
                         block-end: line.diff-index >= 0 && (idx + 1 >= root.left-lines.length || root.left-lines[idx + 1].diff-index != line.diff-index);
+                        arrow-side: root.show-merge-arrows ? 1 : 0;
+                        show-arrow: root.show-merge-arrows && line.diff-index >= 0 && !line.is-ghost && (idx == 0 || root.left-lines[idx - 1].diff-index != line.diff-index || root.left-lines[idx - 1].is-ghost);
+                        merge-clicked => { root.copy-to-right(line.diff-index); }
                         show-line-no: root.show-line-numbers;
                         text-font-size: root.editor-font-size;
                         word-diff: root.show-word-diff ? line.word-diff : "";
@@ -744,6 +798,9 @@ export component WrapDiffView inherits Rectangle {
                         diff-idx: line.diff-index;
                         block-start: line.diff-index >= 0 && (idx == 0 || root.right-lines[idx - 1].diff-index != line.diff-index);
                         block-end: line.diff-index >= 0 && (idx + 1 >= root.right-lines.length || root.right-lines[idx + 1].diff-index != line.diff-index);
+                        arrow-side: root.show-merge-arrows ? -1 : 0;
+                        show-arrow: root.show-merge-arrows && line.diff-index >= 0 && !line.is-ghost && (idx == 0 || root.right-lines[idx - 1].diff-index != line.diff-index || root.right-lines[idx - 1].is-ghost);
+                        merge-clicked => { root.copy-to-left(line.diff-index); }
                         show-line-no: root.show-line-numbers;
                         text-font-size: root.editor-font-size;
                         word-diff: root.show-word-diff ? line.word-diff : "";

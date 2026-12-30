@@ -1440,8 +1440,16 @@ export component MainWindow inherits Window {
             editor-font-size: root.opt-font-size;
             editor-tab-width: root.opt-tab-width;
             max-content-width: root.diff-max-content-width-px * 1px;
-            copy-to-right(idx) => { root.copy-to-right(idx); }
-            copy-to-left(idx) => { root.copy-to-left(idx); }
+            copy-to-right(idx) => {
+                root.copy-to-right(idx);
+                // The merge rebuilds the rows, which may hold the keyboard focus
+                shortcuts.focus();
+            }
+            show-merge-arrows: true;
+            copy-to-left(idx) => {
+                root.copy-to-left(idx);
+                shortcuts.focus();
+            }
             select-diff(idx) => { root.select-diff(idx); }
             next-diff => { root.next-diff(); }
             prev-diff => { root.prev-diff(); }
@@ -1479,8 +1487,16 @@ export component MainWindow inherits Window {
             diff-status-filter: (root.left-path != "" || root.right-path != "") ? root.diff-status-filter : 0;
             editor-font-size: root.opt-font-size;
             editor-tab-width: root.opt-tab-width;
-            copy-to-right(idx) => { root.copy-to-right(idx); }
-            copy-to-left(idx) => { root.copy-to-left(idx); }
+            copy-to-right(idx) => {
+                root.copy-to-right(idx);
+                // The merge rebuilds the rows, which may hold the keyboard focus
+                shortcuts.focus();
+            }
+            show-merge-arrows: true;
+            copy-to-left(idx) => {
+                root.copy-to-left(idx);
+                shortcuts.focus();
+            }
             select-diff(idx) => { root.select-diff(idx); }
             next-diff => { root.next-diff(); }
             prev-diff => { root.prev-diff(); }
