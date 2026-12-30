@@ -537,12 +537,13 @@ fn word_wrap_page_keys_scroll_the_text_by_a_screen() {
     check_page_keys(true);
 }
 
+// 開いたときは現在の差分が表示されるので、差分は先頭の行に置く。
 fn check_page_keys(wrap: bool) {
     let mut left = String::new();
     let mut right = String::new();
     for i in 0..600 {
         left += &format!("s{i}\n");
-        right += &format!("{}{i}\n", if i == 500 { "R" } else { "s" });
+        right += &format!("{}{i}\n", if i == 0 { "R" } else { "s" });
     }
     let app = App::launch(
         &format!("page-keys-{wrap}"),
