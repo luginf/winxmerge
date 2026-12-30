@@ -49,6 +49,11 @@ pub struct AppSettings {
     // Theme: "light", "dark"
     #[serde(default = "default_theme")]
     pub theme: String,
+    /// Colors of the text areas as "#rrggbb"; empty for the theme's
+    #[serde(default)]
+    pub text_color: String,
+    #[serde(default)]
+    pub background_color: String,
 
     // Language: "en", "ja"
     #[serde(default = "default_language")]
@@ -206,6 +211,8 @@ impl Default for AppSettings {
             syntax_highlighting: true,
             enable_context_menu: true,
             theme: default_theme(),
+            text_color: String::new(),
+            background_color: String::new(),
             language: default_language(),
             line_filters: Vec::new(),
             substitution_filters: Vec::new(),

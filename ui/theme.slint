@@ -8,6 +8,14 @@ export global ThemeColors {
     // Derived from Palette.color-scheme — true when dark mode is active
     out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
 
+    // --- Colors of the text areas, chosen in Options; the theme's when unset ---
+    in-out property <bool> has-custom-fg: false;
+    in-out property <color> custom-fg;
+    in-out property <bool> has-custom-bg: false;
+    in-out property <color> custom-bg;
+    out property <color> editor-fg: has-custom-fg ? custom-fg : Palette.foreground;
+    out property <color> editor-bg: has-custom-bg ? custom-bg : Palette.background;
+
     // --- Diff status background colors ---
     // Added (green)
     out property <color> added-bg: dark ? #1a3a1a : #e6ffec;

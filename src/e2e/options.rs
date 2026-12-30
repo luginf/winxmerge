@@ -1,7 +1,8 @@
-use slint::Model;
 use slint::platform::Key;
+use slint::{ComponentHandle, Model};
 
 use super::harness::{App, Pane};
+use crate::ThemeColors;
 
 fn open(name: &str, left: &str, right: &str) -> App {
     App::launch(
@@ -216,4 +217,28 @@ fn diff_algorithm_is_kept_per_tab() {
     app.window.invoke_switch_tab(1);
     app.settle();
     assert_eq!(app.window.get_opt_diff_algorithm(), 4);
+}
+
+#[test]
+fn editor_colors_are_applied_and_survive_a_restart() {
+    // What: 選んだ文字色と背景色は Apply で反映され、再起動後も残る。不正な値はテーマの色になる。
+    let mut app = App::launch(
+        "editor-colors",
+        &[("l.txt", "a\n"), ("r.txt", "b\n")],
+        &["l.txt", "r.txt"],
+    );
+    assert!(!app.window.global::<ThemeColors>().get_has_custom_fg());
+
+    app.window.set_opt_text_color("#102030".into());
+    app.window.set_opt_background_color("ivory".into());
+    app.window.invoke_apply_options();
+    app.restart(&["l.txt", "r.txt"]);
+
+    let theme = app.window.global::<ThemeColors>();
+    assert!(theme.get_has_custom_fg());
+    assert_eq!(
+        theme.get_editor_fg(),
+        slint::Color::from_rgb_u8(0x10, 0x20, 0x30)
+    );
+    assert!(!theme.get_has_custom_bg());
 }

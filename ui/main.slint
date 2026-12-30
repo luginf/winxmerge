@@ -662,6 +662,9 @@ export component MainWindow inherits Window {
 
     // Theme: 0=Light, 1=Dark
     in-out property <int> opt-theme: 0;
+    // "#rrggbb", empty for the theme colour
+    in-out property <string> opt-text-color: "";
+    in-out property <string> opt-background-color: "";
 
     // Language: 0=English, 1=Japanese
     in-out property <int> opt-language: 0;
@@ -1746,7 +1749,7 @@ export component MainWindow inherits Window {
         // Diff detail pane (top=left/removed, bottom=right/added)
         if root.show-detail-pane && root.view-mode == 0 && root.current-diff-index >= 0 : Rectangle {
             height: root.detail-pane-height;
-            background: Palette.background;
+            background: ThemeColors.editor-bg;
             border-color: Palette.border;
             border-width: 1px;
 
@@ -1794,7 +1797,7 @@ export component MainWindow inherits Window {
                                             text: seg.text;
                                             font-size: root.opt-font-size * 1px;
                                             font-family: "monospace";
-                                            color: Palette.foreground;
+                                            color: ThemeColors.editor-fg;
                                             vertical-alignment: center;
                                         }
                                     }
@@ -1876,7 +1879,7 @@ export component MainWindow inherits Window {
                                             text: seg.text;
                                             font-size: root.opt-font-size * 1px;
                                             font-family: "monospace";
-                                            color: Palette.foreground;
+                                            color: ThemeColors.editor-fg;
                                             vertical-alignment: center;
                                         }
                                     }
@@ -2404,6 +2407,8 @@ export component MainWindow inherits Window {
         opt-tab-width <=> root.opt-tab-width;
         opt-enable-context-menu <=> root.opt-enable-context-menu;
         opt-theme <=> root.opt-theme;
+        opt-text-color <=> root.opt-text-color;
+        opt-background-color <=> root.opt-background-color;
         opt-language <=> root.opt-language;
         opt-line-filters <=> root.opt-line-filters;
         opt-substitution-patterns <=> root.opt-substitution-patterns;

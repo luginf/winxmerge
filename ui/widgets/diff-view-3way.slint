@@ -44,7 +44,7 @@ component ThreeWayLineRow inherits Rectangle {
     // F6: not just `text: root.text` on ti — typing replaces that binding, so a row rewritten from Rust (the split head) would keep showing the old text.
     changed text => { ti.text = root.text; }
 
-    property <color> text-color: Palette.foreground;
+    property <color> text-color: ThemeColors.editor-fg;
 
     background: is-current ? current-bg :
                 is-search-match ? ThemeColors.search-match-bg :
@@ -52,14 +52,14 @@ component ThreeWayLineRow inherits Rectangle {
                 status == 2 ? ThemeColors.added-bg :
                 status == 3 ? ThemeColors.modified-bg :
                 status == 4 ? ThemeColors.removed-bg :
-                Palette.background;
+                ThemeColors.editor-bg;
 
     property <color> current-bg:
                 status == 4 ? ThemeColors.removed-bg-current :
                 status == 1 ? ThemeColors.added-bg-current :
                 status == 2 ? ThemeColors.added-bg-current :
                 status == 3 ? ThemeColors.modified-bg-current :
-                Palette.background.darker(0.05);
+                ThemeColors.editor-bg.darker(0.05);
 
     HorizontalLayout {
         padding-left: 4px;
@@ -71,7 +71,7 @@ component ThreeWayLineRow inherits Rectangle {
             Text {
                 text: line-no;
                 font-size: 11px;
-                color: Palette.foreground.transparentize(0.5);
+                color: ThemeColors.editor-fg.transparentize(0.5);
                 horizontal-alignment: right;
                 vertical-alignment: center;
                 font-family: "monospace";
@@ -354,6 +354,7 @@ export component DiffView3Way inherits Rectangle {
                 min-width: 80px;
                 border-color: Palette.border;
                 border-width: 1px;
+                Rectangle { background: ThemeColors.editor-bg; }
                 left-list := ListView {
                     viewport-width: Math.max(self.width, root.max-content-width);
                     for line[idx] in left-lines: ThreeWayLineRow {
@@ -385,6 +386,7 @@ export component DiffView3Way inherits Rectangle {
                 min-width: 80px;
                 border-color: Palette.border;
                 border-width: 1px;
+                Rectangle { background: ThemeColors.editor-bg; }
                 base-list := ListView {
                     viewport-width: Math.max(self.width, root.max-content-width);
                     for line[idx] in middle-lines: ThreeWayLineRow {
@@ -416,6 +418,7 @@ export component DiffView3Way inherits Rectangle {
                 min-width: 80px;
                 border-color: Palette.border;
                 border-width: 1px;
+                Rectangle { background: ThemeColors.editor-bg; }
                 right-list := ListView {
                     viewport-width: Math.max(self.width, root.max-content-width);
                     for line[idx] in right-lines: ThreeWayLineRow {

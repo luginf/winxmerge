@@ -117,9 +117,9 @@ component DiffLineRow inherits Rectangle {
               : status == 1 || status == 2 ? ThemeColors.text-oneside-bg
               : status == 3 ? ThemeColors.text-modified-bg
               : status == 4 ? ThemeColors.text-moved-bg
-              : Palette.background;
+              : ThemeColors.editor-bg;
 
-    property <color> current-bg: status == 1 || status == 2 ? ThemeColors.text-oneside-bg-current : status == 3 ? ThemeColors.text-modified-bg-current : status == 4 ? ThemeColors.text-moved-bg-current : Palette.background.darker(0.05);
+    property <color> current-bg: status == 1 || status == 2 ? ThemeColors.text-oneside-bg-current : status == 3 ? ThemeColors.text-modified-bg-current : status == 4 ? ThemeColors.text-moved-bg-current : ThemeColors.editor-bg.darker(0.05);
 
     HorizontalLayout {
         padding-left: root.arrow-side == -1 ? 18px : 4px;
@@ -129,13 +129,13 @@ component DiffLineRow inherits Rectangle {
         // Line number (clickable for diff selection)
         if show-line-no : Rectangle {
             width: 40px;
-            background: line-no-touch.has-hover && diff-idx >= 0 ? Palette.background.darker(0.08) : transparent;
+            background: line-no-touch.has-hover && diff-idx >= 0 ? ThemeColors.editor-bg.darker(0.08) : transparent;
 
             Text {
                 height: parent.height;
                 text: line-no;
                 font-size: 12px;
-                color: Palette.foreground.transparentize(0.5);
+                color: ThemeColors.editor-fg.transparentize(0.5);
                 horizontal-alignment: right;
                 vertical-alignment: root.word-wrap-mode ? top : center;
                 font-family: "monospace";
@@ -172,7 +172,7 @@ component DiffLineRow inherits Rectangle {
                        highlight-type == 8 ? ThemeColors.hl-variable :
                        highlight-type == 9 ? ThemeColors.hl-variable :
                        highlight-type == 10 ? ThemeColors.hl-operator :
-                       Palette.foreground;
+                       ThemeColors.editor-fg;
 
             if !root.editable : Text {
                 text: root.text;
@@ -224,7 +224,7 @@ component DiffLineRow inherits Rectangle {
         y: 0px;
         width: 18px;
         height: root.height;
-        background: Palette.background.darker(0.04);
+        background: ThemeColors.editor-bg.darker(0.04);
 
         Rectangle {
             x: root.arrow-side == 1 ? parent.width - self.width : 0px;
@@ -239,7 +239,7 @@ component DiffLineRow inherits Rectangle {
         width: 16px;
         height: (root.text-font-size + 2) * 1px;
         border-radius: 3px;
-        background: arrow-ta.has-hover ? Palette.background.darker(0.2) : transparent;
+        background: arrow-ta.has-hover ? ThemeColors.editor-bg.darker(0.2) : transparent;
         accessible-role: button;
         accessible-label: root.arrow-side == 1 ? "Copy block to right" : "Copy block to left";
         accessible-action-default => { root.merge-clicked(); }
@@ -248,7 +248,7 @@ component DiffLineRow inherits Rectangle {
             source: root.arrow-side == 1 ? @image-url("../icons/copy-right.svg") : @image-url("../icons/copy-left.svg");
             width: 12px;
             height: 12px;
-            colorize: Palette.foreground;
+            colorize: ThemeColors.editor-fg;
             image-fit: contain;
         }
 
@@ -470,6 +470,7 @@ export component DiffView inherits Rectangle {
                     }
                 }
 
+                Rectangle { background: ThemeColors.editor-bg; }
                 left-list := ListView {
                     viewport-width: root.word-wrap-mode ? self.width : Math.max(self.width, root.max-content-width + (root.show-merge-arrows ? 18px : 0px));
                     for line[idx] in left-lines: DiffLineRow {
@@ -534,6 +535,7 @@ export component DiffView inherits Rectangle {
                     }
                 }
 
+                Rectangle { background: ThemeColors.editor-bg; }
                 right-list := ListView {
                     viewport-width: root.word-wrap-mode ? self.width : Math.max(self.width, root.max-content-width + (root.show-merge-arrows ? 18px : 0px));
                     for line[idx] in right-lines: DiffLineRow {
@@ -762,6 +764,7 @@ export component WrapDiffView inherits Rectangle {
                     }
                 }
 
+                Rectangle { background: ThemeColors.editor-bg; }
                 rows-list := ListView {
                     viewport-width: self.visible-width;
                     for unused[idx] in root.left-lines: Rectangle {

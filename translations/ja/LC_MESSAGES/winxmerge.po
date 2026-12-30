@@ -1028,3 +1028,12 @@ msgstr "次の一致"
 
 msgid "Choose What to Save"
 msgstr "保存対象の選択"
+
+msgid "Text color:"
+msgstr "文字色:"
+
+msgid "Background color:"
+msgstr "背景色:"
+
+msgid "Theme default"
+msgstr "テーマの既定"

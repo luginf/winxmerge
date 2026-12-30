@@ -1,4 +1,27 @@
 use super::*;
+use crate::ThemeColors;
+use slint::ComponentHandle;
+
+/// "#rrggbb" を色にする。それ以外は `None` (テーマの色を使う)。
+fn parse_color(value: &str) -> Option<slint::Color> {
+    let hex = value.trim().strip_prefix('#')?;
+    if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let rgb = u32::from_str_radix(hex, 16).ok()?;
+    Some(slint::Color::from_argb_encoded(0xff00_0000 | rgb))
+}
+
+/// 画面の設定値をテキスト領域の色に反映する。
+pub fn apply_editor_colors(window: &MainWindow) {
+    let theme = window.global::<ThemeColors>();
+    let text = parse_color(&window.get_opt_text_color());
+    theme.set_has_custom_fg(text.is_some());
+    theme.set_custom_fg(text.unwrap_or_default());
+    let background = parse_color(&window.get_opt_background_color());
+    theme.set_has_custom_bg(background.is_some());
+    theme.set_custom_bg(background.unwrap_or_default());
+}
 
 pub fn apply_options(window: &MainWindow, state: &mut AppState, settings: &mut AppSettings) {
     // Read options from window
@@ -21,6 +44,9 @@ pub fn apply_options(window: &MainWindow, state: &mut AppState, settings: &mut A
     } else {
         "light".to_string()
     };
+    settings.text_color = window.get_opt_text_color().to_string();
+    settings.background_color = window.get_opt_background_color().to_string();
+    apply_editor_colors(window);
     settings.language = if window.get_opt_language() == 1 {
         "ja".to_string()
     } else {

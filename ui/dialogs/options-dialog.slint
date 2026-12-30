@@ -1,5 +1,61 @@
 import { Button, CheckBox, SpinBox, ComboBox, Palette, LineEdit, ScrollView } from "std-widgets.slint";
 
+component ColorRow inherits VerticalLayout {
+    in property <string> label;
+    // "#rrggbb", empty for the theme colour
+    in-out property <string> value;
+
+    spacing: 4px;
+
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        Text {
+            text: root.label;
+            font-size: 13px;
+            vertical-alignment: center;
+            width: 130px;
+        }
+        LineEdit {
+            width: 90px;
+            text: root.value;
+            placeholder-text: "#rrggbb";
+            edited(text) => { root.value = text; }
+        }
+        Button {
+            text: @tr("Theme default");
+            clicked => { root.value = ""; }
+        }
+    }
+    HorizontalLayout {
+        spacing: 6px;
+        padding-left: 138px;
+        alignment: start;
+        for swatch in [
+            { name: "#000000", shade: #000000 },
+            { name: "#333333", shade: #333333 },
+            { name: "#ffffff", shade: #ffffff },
+            { name: "#fffff0", shade: #fffff0 },
+            { name: "#f4ecd8", shade: #f4ecd8 },
+            { name: "#2e3440", shade: #2e3440 },
+            { name: "#101826", shade: #101826 },
+        ] : Rectangle {
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            background: swatch.shade;
+            border-width: root.value == swatch.name ? 3px : 1px;
+            border-color: root.value == swatch.name ? Palette.accent-background : Palette.border;
+            accessible-role: button;
+            accessible-label: root.label + " " + swatch.name;
+            accessible-action-default => { root.value = swatch.name; }
+            TouchArea {
+                clicked => { root.value = swatch.name; }
+            }
+        }
+    }
+}
+
 export component OptionsDialog inherits Rectangle {
     in-out property <bool> visible-flag: false;
 
@@ -23,6 +79,8 @@ export component OptionsDialog inherits Rectangle {
 
     // Theme: 0=Light, 1=Dark
     in-out property <int> opt-theme: 0;
+    in-out property <string> opt-text-color: "";
+    in-out property <string> opt-background-color: "";
 
     // Language: 0=English, 1=Japanese
     in-out property <int> opt-language: 0;
@@ -446,6 +504,15 @@ export component OptionsDialog inherits Rectangle {
                         maximum: 8;
                         edited(val) => { root.opt-tab-width = val; }
                     }
+                }
+
+                ColorRow {
+                    label: @tr("Text color:");
+                    value <=> root.opt-text-color;
+                }
+                ColorRow {
+                    label: @tr("Background color:");
+                    value <=> root.opt-background-color;
                 }
 
                 Rectangle { height: 16px; }
