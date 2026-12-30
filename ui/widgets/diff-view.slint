@@ -218,13 +218,28 @@ component DiffLineRow inherits Rectangle {
         }
     }
 
+    // Neutral column between the two texts, as in Meld: the two halves meet at the separation
+    if root.arrow-side != 0 : Rectangle {
+        x: root.arrow-side == 1 ? root.visible-x + root.visible-width - 18px : root.visible-x;
+        y: 0px;
+        width: 18px;
+        height: root.height;
+        background: Palette.background.darker(0.04);
+
+        Rectangle {
+            x: root.arrow-side == 1 ? parent.width - self.width : 0px;
+            width: 1px;
+            background: Palette.border;
+        }
+    }
+
     if root.show-arrow : merge-arrow := Rectangle {
         x: root.arrow-side == 1 ? root.visible-x + root.visible-width - 17px : root.visible-x + 1px;
         y: 0px;
         width: 16px;
         height: (root.text-font-size + 2) * 1px;
         border-radius: 3px;
-        background: arrow-ta.has-hover ? Palette.background.darker(0.2) : Palette.background;
+        background: arrow-ta.has-hover ? Palette.background.darker(0.2) : transparent;
         accessible-role: button;
         accessible-label: root.arrow-side == 1 ? "Copy block to right" : "Copy block to left";
         accessible-action-default => { root.merge-clicked(); }
@@ -291,6 +306,8 @@ component PaneHeader inherits HorizontalLayout {
     in property <string> left-title;
     in property <string> right-title;
     in property <bool> location-pane-spacer;
+    // What is right of the two panes: the minimap, and the scrollbar of a shared list
+    in property <length> spacer-width: 12px;
 
     height: 28px;
 
@@ -299,7 +316,7 @@ component PaneHeader inherits HorizontalLayout {
 
     // Spacer for location pane (must match LocationPane width: 12px)
     if root.location-pane-spacer : Rectangle {
-        width: 12px;
+        width: root.spacer-width;
         background: Palette.background.darker(0.05);
         border-color: Palette.border;
         border-width: 1px;
@@ -690,10 +707,17 @@ export component WrapDiffView inherits Rectangle {
     border-width: 1px;
 
     VerticalLayout {
-        PaneHeader {
-            left-title: root.left-title;
-            right-title: root.right-title;
-            location-pane-spacer: root.left-lines.length > 0 && root.show-location-pane;
+        // Positioned by hand: inside the layout, a width taken from the view would loop
+        Rectangle {
+            height: 28px;
+            PaneHeader {
+                x: 0px;
+                width: parent.width;
+                left-title: root.left-title;
+                right-title: root.right-title;
+                location-pane-spacer: true;
+                spacer-width: max(0px, parent.width - rows-list.visible-width);
+            }
         }
 
         HorizontalLayout {
