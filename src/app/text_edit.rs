@@ -112,111 +112,101 @@ pub fn redo(window: &MainWindow, state: &mut AppState) {
 }
 
 pub fn copy_to_right(window: &MainWindow, state: &mut AppState, diff_index: i32) {
-    let tab = state.current_tab();
-    // Hex tabs are read-only — copying would rebuild the pane text buffers and
-    // could clobber the binary file on next save.
-    if tab.view_mode == ViewMode::HexCompare {
-        return;
-    }
-    if diff_index < 0 || diff_index as usize >= tab.diff_positions.len() {
-        return;
-    }
-
-    push_undo_snapshot(state);
-
-    let tab = state.current_tab();
-    let left_text = tab
-        .left_buffer
-        .as_ref()
-        .map(extract_real_lines)
-        .unwrap_or_else(|| "\n".to_string());
-    let right_text = rebuild_after_block_copy(&tab.left_buffer, &tab.right_buffer, diff_index);
-
-    mark_dirty(window, state);
-
-    recompute_diff_from_text(window, state, &left_text, &right_text);
-
-    // Update diff index without scrolling — copy-only should not move the view
-    let tab = state.current_tab_mut();
-    if !tab.diff_positions.is_empty() {
-        let new_idx = (diff_index as usize).min(tab.diff_positions.len() - 1) as i32;
-        tab.current_diff = new_idx;
-        window.set_current_diff_index(new_idx);
-        window.set_status_text(SharedString::from(format!(
-            "Difference {} of {} [{}]",
-            new_idx + 1,
-            tab.diff_positions.len(),
-            tab.diff_stats
-        )));
-    }
-    window.set_can_undo(true);
-    window.set_can_redo(false);
-    sync_tab_list(window, state);
-}
-
-pub fn copy_right_and_next(window: &MainWindow, state: &mut AppState) {
-    let diff_index = state.current_tab().current_diff;
-    copy_to_right(window, state, diff_index);
-    // After copy, current_diff already points to the next diff (shifted),
-    // so use update_current_diff to scroll to it
-    let tab = state.current_tab();
-    if !tab.diff_positions.is_empty() {
-        let idx = tab.current_diff.min(tab.diff_positions.len() as i32 - 1);
-        update_current_diff(window, state, idx);
-    }
-}
-
-pub fn copy_left_and_next(window: &MainWindow, state: &mut AppState) {
-    let diff_index = state.current_tab().current_diff;
-    copy_to_left(window, state, diff_index);
-    let tab = state.current_tab();
-    if !tab.diff_positions.is_empty() {
-        let idx = tab.current_diff.min(tab.diff_positions.len() as i32 - 1);
-        update_current_diff(window, state, idx);
+    if copy_block(window, state, diff_index, true) {
+        stay_after_merge(window, state, diff_index);
     }
 }
 
 pub fn copy_to_left(window: &MainWindow, state: &mut AppState, diff_index: i32) {
+    if copy_block(window, state, diff_index, false) {
+        stay_after_merge(window, state, diff_index);
+    }
+}
+
+pub fn copy_right_and_next(window: &MainWindow, state: &mut AppState) {
+    copy_and_next(window, state, true);
+}
+
+pub fn copy_left_and_next(window: &MainWindow, state: &mut AppState) {
+    copy_and_next(window, state, false);
+}
+
+fn copy_and_next(window: &MainWindow, state: &mut AppState, to_right: bool) {
+    let diff_index = state.current_tab().current_diff;
+    if !copy_block(window, state, diff_index, to_right) {
+        return;
+    }
+    // The merged block is gone, so the next difference now has its index
+    let len = state.current_tab().diff_positions.len() as i32;
+    if len > 0 {
+        update_current_diff(window, state, diff_index.min(len - 1));
+    }
+}
+
+/// マージした場所に留まる。次の差分を強調すると、何を写したのか分からなくなる。
+fn stay_after_merge(window: &MainWindow, state: &mut AppState, diff_index: i32) {
+    let tab = state.current_tab_mut();
+    // 3-way などは従来どおり同じ番号の差分を現在にする
+    if tab.view_mode != ViewMode::FileDiff {
+        if !tab.diff_positions.is_empty() {
+            let new_idx = (diff_index as usize).min(tab.diff_positions.len() - 1) as i32;
+            tab.current_diff = new_idx;
+            window.set_current_diff_index(new_idx);
+        }
+        return;
+    }
+    tab.current_diff = -1;
+    tab.resume_diff = diff_index as usize;
+    window.set_current_diff_index(-1);
+    window.set_status_text(SharedString::from(format!(
+        "Merged, {} differences left [{}]",
+        tab.diff_positions.len(),
+        tab.diff_stats
+    )));
+    let tab = state.current_tab();
+    update_detail_pane(window, -1, tab);
+}
+
+/// 差分ブロックを 1 つ写す。写さなかったときは false。
+fn copy_block(window: &MainWindow, state: &mut AppState, diff_index: i32, to_right: bool) -> bool {
     let tab = state.current_tab();
     // Hex tabs are read-only — copying would rebuild the pane text buffers and
     // could clobber the binary file on next save.
     if tab.view_mode == ViewMode::HexCompare {
-        return;
+        return false;
     }
     if diff_index < 0 || diff_index as usize >= tab.diff_positions.len() {
-        return;
+        return false;
     }
 
     push_undo_snapshot(state);
 
     let tab = state.current_tab();
-    let right_text = tab
-        .right_buffer
-        .as_ref()
-        .map(extract_real_lines)
-        .unwrap_or_else(|| "\n".to_string());
-    let left_text = rebuild_after_block_copy(&tab.right_buffer, &tab.left_buffer, diff_index);
+    let text_of = |buf: &Option<PaneBuffer>| {
+        buf.as_ref()
+            .map(extract_real_lines)
+            .unwrap_or_else(|| "\n".to_string())
+    };
+    let (left_text, right_text) = if to_right {
+        (
+            text_of(&tab.left_buffer),
+            rebuild_after_block_copy(&tab.left_buffer, &tab.right_buffer, diff_index),
+        )
+    } else {
+        (
+            rebuild_after_block_copy(&tab.right_buffer, &tab.left_buffer, diff_index),
+            text_of(&tab.right_buffer),
+        )
+    };
 
     mark_dirty(window, state);
 
     recompute_diff_from_text(window, state, &left_text, &right_text);
 
-    // Update diff index without scrolling
-    let tab = state.current_tab_mut();
-    if !tab.diff_positions.is_empty() {
-        let new_idx = (diff_index as usize).min(tab.diff_positions.len() - 1) as i32;
-        tab.current_diff = new_idx;
-        window.set_current_diff_index(new_idx);
-        window.set_status_text(SharedString::from(format!(
-            "Difference {} of {} [{}]",
-            new_idx + 1,
-            tab.diff_positions.len(),
-            tab.diff_stats
-        )));
-    }
     window.set_can_undo(true);
     window.set_can_redo(false);
     sync_tab_list(window, state);
+    true
 }
 
 pub fn copy_all_diffs_to_right(window: &MainWindow, state: &mut AppState) {

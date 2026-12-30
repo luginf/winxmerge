@@ -18,19 +18,27 @@ pub fn navigate_diff(window: &MainWindow, state: &mut AppState, forward: bool) {
         return;
     }
 
+    let len = tab.diff_positions.len() as i32;
+    let (after, before) = neighbours(tab);
     let new_index = if forward {
-        if tab.current_diff < tab.diff_positions.len() as i32 - 1 {
-            tab.current_diff + 1
-        } else {
-            0
-        }
-    } else if tab.current_diff > 0 {
-        tab.current_diff - 1
+        after % len
     } else {
-        tab.diff_positions.len() as i32 - 1
+        (before + len - 1) % len
     };
 
     update_current_diff(window, state, new_index);
+}
+
+/// 現在位置の直後にある差分番号と、直前の差分の次の番号。
+/// マージ直後は現在の差分が無いので、マージした場所を境にする。
+fn neighbours(tab: &TabState) -> (i32, i32) {
+    let len = tab.diff_positions.len() as i32;
+    if tab.current_diff < 0 {
+        let resume = (tab.resume_diff as i32).min(len);
+        (resume, resume)
+    } else {
+        (tab.current_diff + 1, tab.current_diff)
+    }
 }
 
 /// Navigate to the next/prev diff of a specific status type.
@@ -50,15 +58,11 @@ pub fn navigate_diff_by_status(
         return;
     }
     let n = tab.diff_positions.len() as i32;
-    let start = tab.current_diff;
+    let (after, before) = neighbours(tab);
     let candidates: Vec<i32> = if forward {
-        let mut v: Vec<i32> = ((start + 1)..n).collect();
-        v.extend(0..=start);
-        v
+        (after..n).chain(0..after).collect()
     } else {
-        let mut v: Vec<i32> = (0..start).rev().collect();
-        v.extend((start..n).rev());
-        v
+        (0..before).rev().chain((before..n).rev()).collect()
     };
     // Find the matching diff index before mutating state
     let found = candidates.into_iter().find(|&idx| {

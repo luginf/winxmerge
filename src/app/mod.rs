@@ -133,6 +133,8 @@ pub struct TabState {
     pub current_conflict: i32,
     pub diff_positions: Vec<usize>,
     pub current_diff: i32,
+    /// マージ直後 (`current_diff == -1`) に「次へ」で移る差分番号
+    pub resume_diff: usize,
     pub has_unsaved_changes: bool,
     // True after any inline edit; cleared on rescan/compare
     pub editing_dirty: bool,
@@ -230,6 +232,7 @@ impl TabState {
             current_conflict: -1,
             diff_positions: Vec::new(),
             current_diff: -1,
+            resume_diff: 0,
             has_unsaved_changes: false,
             editing_dirty: false,
             undo_stack: Vec::new(),

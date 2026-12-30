@@ -97,6 +97,7 @@ fn merge_menu_copies_current_difference_both_ways() {
     assert_eq!(app.file("r.txt"), "b1\ns1\na2\ns2\nb3\n");
     assert_eq!(app.file("l.txt"), LEFT);
 
+    app.window.invoke_next_diff();
     app.window.invoke_copy_to_left(current(&app));
     save_left(&app);
     assert_eq!(app.file("l.txt"), "a1\ns1\na2\ns2\nb3\n");
@@ -111,6 +112,7 @@ fn alt_shift_arrows_copy_current_difference() {
     save_right(&app);
     assert_eq!(app.file("r.txt"), "a1\ns1\nb2\ns2\nb3\n");
 
+    app.window.invoke_next_diff();
     app.press(&[Key::Alt, Key::Shift], Key::LeftArrow);
     save_left(&app);
     assert_eq!(app.file("l.txt"), "a1\ns1\nb2\ns2\na3\n");
@@ -125,9 +127,41 @@ fn toolbar_copy_buttons_copy_current_difference() {
         app.rows(Pane::Right)[0].accessible_value().as_deref(),
         Some("a1")
     );
+    app.click_id("MainWindow::tb-next");
     app.click_id("MainWindow::tb-copy-l");
     assert_eq!(app.text(Pane::Left), "a1\ns1\nb2\ns2\na3\n");
     assert_eq!(app.text(Pane::Right), "a1\ns1\nb2\ns2\nb3\n");
+}
+
+#[test]
+fn merging_leaves_no_current_difference_until_navigating() {
+    // What: コピーの直後はどの差分も現在にせず、「次へ」「前へ」はマージした場所の前後へ移る。
+    let app = open("merge-stays");
+    let position = |app: &App| app.tab(|t| t.diff_positions[current(app) as usize]);
+
+    app.window.invoke_next_diff();
+    app.window.invoke_copy_to_right(current(&app));
+    assert_eq!(current(&app), -1);
+    app.window.invoke_next_diff();
+    assert_eq!(position(&app), 4);
+
+    app.window.invoke_copy_to_right(current(&app));
+    assert_eq!(current(&app), -1);
+    app.window.invoke_prev_diff();
+    assert_eq!(position(&app), 0);
+
+    app.window.invoke_copy_to_right(current(&app));
+    assert_eq!(app.window.get_diff_count(), 0);
+}
+
+#[test]
+fn next_after_merging_the_last_difference_wraps_to_the_first() {
+    // What: 最後の差分をマージした後の「次へ」は先頭の差分へ戻る。
+    let app = open("merge-last");
+    app.window.invoke_last_diff();
+    app.window.invoke_copy_to_right(current(&app));
+    app.window.invoke_next_diff();
+    assert_eq!(current(&app), 0);
 }
 
 #[test]
