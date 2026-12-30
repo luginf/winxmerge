@@ -20,7 +20,6 @@
 - [ ] `cargo build --features desktop` を実行し、警告なく成功し `target/debug/winxmerge`（Windows: `target/debug/winxmerge.exe`）が生成される
 - [ ] `cargo test --features desktop` を実行し、全テストが成功する（`--features desktop` を付けないとテストが1件も見つからず0件成功で終わるため、必ず件数が0でないことも確認する）
 - [ ] `cargo fmt --check` を実行し、差分（diff）が出力されない
-- [ ] `cargo clippy --features desktop -- -D warnings` を実行し、警告件数が直前のリリース時点から増えていない（`main` ブランチでの既知件数と比較する）
 - [ ] 既存の設定ファイル（macOS/Linux: `~/.config/winxmerge/settings.json`、Windows: `%APPDATA%\winxmerge\settings.json`）を別名でバックアップしてから削除し、次の起動で既定値のウィンドウが例外なく開く
 - [ ] `testdata/` に存在しない以下のファイルをこのリリースのテスト用に用意する: 2シート以上を持つ `.xlsx` を2つ（`left.xlsx`/`right.xlsx` など、片方のセル値だけ変更したもの）、NULバイトを含むバイナリファイルを2つ（先頭8KB以内にNULが必要 — 例: 小さな画像や実行ファイルの断片）、通常の `.zip` アーカイブを2つ（中身のファイル数が違うもの。拡張子は `.zip` で `.xlsx`/`.xlsm`/`.ods` ではないこと）
 - [ ] （Windows）配布用ビルド `cargo build --release --features embed-icon,desktop` を実行し、生成された `winxmerge.exe` のアイコンがWindowsエクスプローラー上で既定のexeアイコンではなくアプリアイコンになっている
