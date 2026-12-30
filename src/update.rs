@@ -40,8 +40,11 @@ pub struct Package {
 
 #[cfg(target_os = "macos")]
 pub const PACKAGE_NAME: &str = "winxmerge-macos-aarch64.zip";
-#[cfg(all(unix, not(target_os = "macos")))]
+#[cfg(all(unix, not(target_os = "macos"), not(feature = "qt")))]
 pub const PACKAGE_NAME: &str = "winxmerge-linux-x86_64.tar.gz";
+/// Qt 版は Qt 版で更新する。
+#[cfg(all(unix, not(target_os = "macos"), feature = "qt"))]
+pub const PACKAGE_NAME: &str = "winxmerge-qt-linux-x86_64.tar.gz";
 
 pub type Fetch = std::sync::Arc<dyn Fn() -> Result<String, CheckError> + Send + Sync>;
 

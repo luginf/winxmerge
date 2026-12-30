@@ -32,7 +32,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libfontconfig1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev
+          sudo apt-get install -y libfontconfig1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev qtbase5-dev
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -56,11 +56,15 @@ jobs:
         run: cargo build --release --target ${{ matrix.target }} --features desktop,embed-icon
 
       - name: Build release (non-Windows)
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && runner.os != 'Linux'
         run: cargo build --release --target ${{ matrix.target }} --features desktop
 
+      - name: Build and package (Linux, without and with Qt)
+        if: runner.os == 'Linux'
+        run: scripts/package-linux.sh
+
       - name: Package (Unix)
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && runner.os != 'Linux'
         run: |
           mkdir -p dist
           cp target/${{ matrix.target }}/release/winxmerge dist/
@@ -78,7 +82,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: ${{ matrix.artifact }}.*
+          path: |
+            ${{ matrix.artifact }}.*
+            winxmerge-qt-linux-x86_64.tar.gz
 
   build-macos:
     runs-on: macos-latest
@@ -193,5 +199,6 @@ jobs:
           generate_release_notes: true
           files: |
             winxmerge-linux-x86_64.tar.gz
+            winxmerge-qt-linux-x86_64.tar.gz
             winxmerge-macos-aarch64.zip
             winxmerge-windows-x86_64.zip

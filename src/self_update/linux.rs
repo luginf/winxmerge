@@ -11,6 +11,12 @@ use std::process::Command;
 use super::{Blocker, CURRENT, run};
 
 pub const APP_NAME: &str = "winxmerge";
+/// 配布ファイルの中の実行ファイル名
+const ENTRY: &str = if cfg!(feature = "qt") {
+    "winxmerge-qt"
+} else {
+    APP_NAME
+};
 const BACKUP_SUFFIX: &str = ".backup";
 
 /// 入れ替える実行ファイルを求める。`exe` はリンクをたどった後のパス。
@@ -34,10 +40,10 @@ pub fn unpack(archive: &Path, dir: &Path, bundle: &Path) -> Result<PathBuf, Stri
         .arg(archive)
         .arg("-C")
         .arg(dir)
-        .arg(APP_NAME))?;
-    let app = dir.join(APP_NAME);
+        .arg(ENTRY))?;
+    let app = dir.join(ENTRY);
     if !fs::symlink_metadata(&app).map_err(error)?.is_file() {
-        return Err(format!("{APP_NAME} is not a regular file"));
+        return Err(format!("{ENTRY} is not a regular file"));
     }
     let mode = fs::metadata(bundle).map_err(error)?.permissions().mode();
     fs::set_permissions(&app, Permissions::from_mode(mode & 0o777)).map_err(error)?;

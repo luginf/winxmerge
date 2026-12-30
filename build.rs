@@ -12,6 +12,12 @@ fn main() {
             .with_default_translation_context(slint_build::DefaultTranslationContext::None)
             // テストが画面の要素を id で探すのに要る。配布版は大きくなるだけなので出さない
             .with_debug_info(std::env::var("PROFILE").is_ok_and(|p| p == "debug"));
+        // The Qt build follows the desktop's widget style, not only Qt's windows
+        let config = if std::env::var_os("CARGO_FEATURE_QT").is_some() {
+            config.with_style("qt".into())
+        } else {
+            config
+        };
         slint_build::compile_with_config("ui/main.slint", config).unwrap();
 
         // Embed app icon into the Windows executable (requires --features embed-icon)

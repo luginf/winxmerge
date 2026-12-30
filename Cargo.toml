@@ -1,6 +1,6 @@
 [package]
 name = "winxmerge"
-version = "0.61.0"
+version = "0.61.1"
 edition = "2024"
 
 [lib]
@@ -13,7 +13,10 @@ name = "winxmerge"
 required-features = ["desktop"]
 
 [dependencies]
-slint = "1.15.1"
+# Slint's default features without its Qt backend, which the "qt" feature below adds
+slint = { version = "1.15.1", default-features = false, features = [
+    "std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2",
+] }
 similar = "3.3"
 regex = "1"
 encoding_rs = "0.8"
@@ -83,6 +86,8 @@ winres = { version = "0.1", optional = true }
 embed-icon = ["winres"]
 # Required to build the native desktop binary (not used for WASM/trunk builds)
 desktop = []
+# Draw with the system's Qt 5 instead of Slint's own renderer (dynamically linked)
+qt = ["slint/backend-qt"]
 
 [package.metadata.bundle]
 name = "WinXMerge"
@@ -90,7 +95,7 @@ identifier = "io.github.masak1yu.winxmerge"
 icon = ["assets/icons/app-icon-32.png", "assets/icons/app-icon-64.png",
         "assets/icons/app-icon-128.png", "assets/icons/app-icon-256.png",
         "assets/icons/app-icon-512.png", "assets/icons/app-icon.icns"]
-version = "0.61.0"
+version = "0.61.1"
 copyright = "WinXMerge contributors"
 category = "Developer Tool"
 short_description = "Cross-platform file diff and merge tool"
