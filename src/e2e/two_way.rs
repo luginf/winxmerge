@@ -353,3 +353,53 @@ fn word_wrap_setting_survives_restart() {
     app.restart(&["l.txt", "r.txt"]);
     assert!(app.window.get_opt_word_wrap());
 }
+
+/// ポインターを要素の中央へ置き、ツールチップの待ち時間を過ぎさせる。
+fn hover(app: &App, id: &str) {
+    let element = &app.elements(id)[0];
+    let (pos, size) = (element.absolute_position(), element.size());
+    let position = slint::LogicalPosition::new(pos.x + size.width / 2.0, pos.y + size.height / 2.0);
+    app.window
+        .window()
+        .dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+    lay_out(app);
+}
+
+fn tooltips(app: &App) -> usize {
+    app.elements("TooltipLayer::bubble-text").len()
+}
+
+#[test]
+fn hovering_a_toolbar_button_shows_its_tooltip() {
+    // What: ツールバーのボタンに乗せると説明が出る。無効なボタンでも出る。
+    let app = open("tooltip");
+    assert_eq!(tooltips(&app), 0);
+    hover(&app, "MainWindow::tb-next");
+    assert_eq!(tooltips(&app), 1);
+    assert_eq!(app.status(), "Next Difference");
+    // 吹き出しはそのボタンのすぐ下に出る
+    let button = app.elements("MainWindow::tb-next")[0].absolute_position();
+    let bubble = app.elements("TooltipLayer::bubble-text")[0].absolute_position();
+    assert!((bubble.x - button.x).abs() < 20.0, "{bubble:?} {button:?}");
+    assert!(
+        bubble.y > button.y && bubble.y < button.y + 60.0,
+        "{bubble:?} {button:?}"
+    );
+
+    hover(&app, "MainWindow::tb-save");
+    assert_eq!(tooltips(&app), 1);
+    assert_eq!(app.status(), "Save...");
+}
+
+#[test]
+fn tooltips_can_be_turned_off_and_stay_off() {
+    // What: View > Tooltips を切ると吹き出しは出ず、再起動後も切れたまま。
+    let mut app = open("tooltip-off");
+    app.window.set_opt_show_tooltips(false);
+    app.window.invoke_toggle_tooltips();
+    hover(&app, "MainWindow::tb-next");
+    assert_eq!(tooltips(&app), 0);
+
+    app.restart(&["l.txt", "r.txt"]);
+    assert!(!app.window.get_opt_show_tooltips());
+}

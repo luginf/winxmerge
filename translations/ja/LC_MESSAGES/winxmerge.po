@@ -1010,3 +1010,18 @@ msgstr "ダウンロードして更新"
 
 msgid "Restart and update"
 msgstr "再起動して更新"
+
+msgid "✓ Tooltips"
+msgstr "✓ ツールチップ"
+
+msgid "  Tooltips"
+msgstr "  ツールチップ"
+
+msgid "New Compare Type"
+msgstr "新規比較の種類"
+
+msgid "Previous Match"
+msgstr "前の一致"
+
+msgid "Next Match"
+msgstr "次の一致"

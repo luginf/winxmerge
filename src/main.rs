@@ -197,6 +197,7 @@ fn setup_app(
         window.set_opt_diff_algorithm(s.diff_algorithm);
         window.set_opt_show_line_numbers(s.show_line_numbers);
         window.set_opt_word_wrap(s.word_wrap);
+        window.set_opt_show_tooltips(s.show_tooltips);
         window.set_opt_syntax_highlighting(s.syntax_highlighting);
         window.set_opt_font_size(s.font_size as i32);
         window.set_opt_tab_width(s.tab_width);
@@ -985,6 +986,19 @@ fn setup_app(
     }
 
     // View options
+    {
+        window.on_toggle_tooltips({
+            let window_weak = window.as_weak();
+            let settings = settings.clone();
+            move || {
+                let window = window_weak.unwrap();
+                let mut s = settings.borrow_mut();
+                s.show_tooltips = window.get_opt_show_tooltips();
+                s.save();
+            }
+        });
+    }
+
     {
         let window_weak = window.as_weak();
         let state = state.clone();

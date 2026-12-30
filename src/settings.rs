@@ -38,6 +38,8 @@ pub struct AppSettings {
     #[serde(default = "default_true")]
     pub show_line_numbers: bool,
     #[serde(default = "default_true")]
+    pub show_tooltips: bool,
+    #[serde(default = "default_true")]
     pub word_wrap: bool,
     #[serde(default = "default_true")]
     pub syntax_highlighting: bool,
@@ -199,6 +201,7 @@ impl Default for AppSettings {
             font_size: default_font_size(),
             tab_width: default_tab_width(),
             show_line_numbers: true,
+            show_tooltips: true,
             word_wrap: false,
             syntax_highlighting: true,
             enable_context_menu: true,

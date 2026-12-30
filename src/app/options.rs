@@ -11,6 +11,7 @@ pub fn apply_options(window: &MainWindow, state: &mut AppState, settings: &mut A
     settings.diff_algorithm = window.get_opt_diff_algorithm();
     settings.show_line_numbers = window.get_opt_show_line_numbers();
     settings.word_wrap = window.get_opt_word_wrap();
+    settings.show_tooltips = window.get_opt_show_tooltips();
     settings.syntax_highlighting = window.get_opt_syntax_highlighting();
     settings.enable_context_menu = window.get_opt_enable_context_menu();
     settings.font_size = window.get_opt_font_size() as f32;
