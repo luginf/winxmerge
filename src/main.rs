@@ -984,6 +984,34 @@ fn setup_app(
         });
     }
 
+    // View options
+    {
+        let window_weak = window.as_weak();
+        let state = state.clone();
+        let settings = settings.clone();
+        window.on_toggle_word_wrap(move || {
+            let window = window_weak.unwrap();
+            let mut s = settings.borrow_mut();
+            s.word_wrap = window.get_opt_word_wrap();
+            s.save();
+            // 表示を切り替えるとピクセル単位の位置は使えないので、現在の差分へ移り直す
+            let current = window.get_current_diff_index();
+            let state = state.borrow();
+            if window.get_view_mode() == 0
+                && current >= 0
+                && let Some(buf) = &state.current_tab().left_buffer
+                && let Some(row) = (0..buf.model.row_count()).find(|&i| {
+                    buf.model
+                        .row_data(i)
+                        .is_some_and(|line| line.diff_index == current)
+                })
+            {
+                // 切り替え先のビューはまだ無いので、作られた後に自分で移る
+                window.set_diff_scroll_request_row(row as i32);
+            }
+        });
+    }
+
     // Diff options
     {
         let window_weak = window.as_weak();

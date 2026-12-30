@@ -1,5 +1,5 @@
 import { Button, HorizontalBox, VerticalBox, Palette, CheckBox, LineEdit, ScrollView, ListView, Slider } from "std-widgets.slint";
-import { DiffView, PaneLineData, WordSegment } from "widgets/diff-view.slint";
+import { DiffView, WrapDiffView, PaneLineData, WordSegment } from "widgets/diff-view.slint";
 import { DiffView3Way } from "widgets/diff-view-3way.slint";
 import { FolderView, FolderItemData } from "widgets/folder-view.slint";
 import { TabBar, TabData } from "widgets/tab-bar.slint";
@@ -229,6 +229,7 @@ export component MainWindow inherits Window {
 
     // Scroll control for diff view (in pixels, negative = scroll down)
     in-out property <length> diff-scroll-y: 0px;
+    in-out property <int> diff-scroll-request-row: -1;
     // Row index to focus in the inline edit TextInput (-1 = none)
     in-out property <int> diff-edit-focus-row: -1;
     in-out property <int> diff-edit-focus-right-row: -1;
@@ -389,6 +390,7 @@ export component MainWindow inherits Window {
     callback use-all-left();
     callback use-all-right();
     callback apply-options();
+    callback toggle-word-wrap();
 
     // Tab close with save check
     in-out property <bool> show-tab-close-confirm: false;
@@ -609,6 +611,11 @@ export component MainWindow inherits Window {
 
     // Scroll diff view to a specific row (with 3 context lines above)
     public function scroll-diff-to-row(row: int) {
+        if root.opt-word-wrap && root.view-mode == 0 {
+            // Row heights vary: the view has to find the row itself
+            root.diff-scroll-request-row = row;
+            return;
+        }
         root.diff-scroll-y = -((row > 3 ? row - 3 : 0) * (root.opt-font-size + 2) * 1px);
     }
 
@@ -751,6 +758,13 @@ export component MainWindow inherits Window {
             MenuItem {
                 title: root.opt-show-line-numbers ? @tr("✓ Line Numbers") : @tr("  Line Numbers");
                 activated => { root.opt-show-line-numbers = !root.opt-show-line-numbers; }
+            }
+            MenuItem {
+                title: root.opt-word-wrap ? @tr("✓ Word Wrap") : @tr("  Word Wrap");
+                activated => {
+                    root.opt-word-wrap = !root.opt-word-wrap;
+                    root.toggle-word-wrap();
+                }
             }
             MenuItem {
                 title: root.show-location-pane ? @tr("✓ Location Pane") : @tr("  Location Pane");
@@ -1349,7 +1363,8 @@ export component MainWindow inherits Window {
             }
         }
 
-        if root.view-mode == 0 : DiffView {
+        if root.view-mode == 0 && !root.opt-word-wrap : DiffView {
+            scroll-row <=> root.diff-scroll-request-row;
             left-lines: root.left-lines;
             right-lines: root.right-lines;
             current-diff-index: root.current-diff-index;
@@ -1362,14 +1377,51 @@ export component MainWindow inherits Window {
             show-line-numbers: root.opt-show-line-numbers;
             show-location-pane: root.show-location-pane;
             show-word-diff: root.show-word-diff;
-            // F5: not opt-word-wrap — its UI is gone, and a true left in settings.json would lock the viewport width and hide long lines.
-            word-wrap-mode: false;
             // Suppress diff-only and status-filter when no files are loaded (blank new doc)
             diff-only-mode: root.opt-diff-only && (root.left-path != "" || root.right-path != "");
             diff-status-filter: (root.left-path != "" || root.right-path != "") ? root.diff-status-filter : 0;
             editor-font-size: root.opt-font-size;
             editor-tab-width: root.opt-tab-width;
             max-content-width: root.diff-max-content-width-px * 1px;
+            copy-to-right(idx) => { root.copy-to-right(idx); }
+            copy-to-left(idx) => { root.copy-to-left(idx); }
+            select-diff(idx) => { root.select-diff(idx); }
+            next-diff => { root.next-diff(); }
+            prev-diff => { root.prev-diff(); }
+            copy-left-text => { root.copy-left-text(); }
+            copy-right-text => { root.copy-right-text(); }
+            inline-edit-enabled: root.opt-inline-edit;
+            edit-left-line(idx, text) => { root.edit-left-line(idx, text); }
+            edit-right-line(idx, text) => { root.edit-right-line(idx, text); }
+            insert-line-after(idx, is-left, off) => { root.insert-line-after(idx, is-left, off); }
+            delete-line(idx, is-left) => { root.delete-line(idx, is-left); }
+            move-focus-up(idx, is-left) => { root.move-focus-up(idx, is-left); }
+            move-focus-down(idx, is-left) => { root.move-focus-down(idx, is-left); }
+            drag-select-start(idx) => { root.row-clicked(idx); }
+            row-shift-clicked(idx) => { root.row-shift-clicked(idx); }
+            copy-selection-to-right => { root.copy-selection-right(); }
+            copy-selection-to-left => { root.copy-selection-left(); }
+        }
+
+        if root.view-mode == 0 && root.opt-word-wrap : WrapDiffView {
+            scroll-row <=> root.diff-scroll-request-row;
+            left-lines: root.left-lines;
+            right-lines: root.right-lines;
+            current-diff-index: root.current-diff-index;
+            scroll-y <=> root.diff-scroll-y;
+            edit-focus-row <=> root.diff-edit-focus-row;
+            edit-focus-right-row <=> root.diff-edit-focus-right-row;
+            left-title: root.left-display-title;
+            right-title: root.right-display-title;
+            context-menu-enabled: root.opt-enable-context-menu;
+            show-line-numbers: root.opt-show-line-numbers;
+            show-location-pane: root.show-location-pane;
+            show-word-diff: root.show-word-diff;
+            // Suppress diff-only and status-filter when no files are loaded (blank new doc)
+            diff-only-mode: root.opt-diff-only && (root.left-path != "" || root.right-path != "");
+            diff-status-filter: (root.left-path != "" || root.right-path != "") ? root.diff-status-filter : 0;
+            editor-font-size: root.opt-font-size;
+            editor-tab-width: root.opt-tab-width;
             copy-to-right(idx) => { root.copy-to-right(idx); }
             copy-to-left(idx) => { root.copy-to-left(idx); }
             select-diff(idx) => { root.select-diff(idx); }

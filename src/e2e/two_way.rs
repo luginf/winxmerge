@@ -201,3 +201,121 @@ fn saving_one_side_keeps_the_other_side_unsaved() {
     save_right(&app);
     assert_eq!(app.file("r.txt"), "b1\ns1\nb2\ns2R\nb3\n");
 }
+
+/// 折り返し表示に切り替えてから起動した状態にする。
+fn open_wrapped(name: &str, left: &str, right: &str) -> App {
+    let app = App::launch(
+        name,
+        &[("l.txt", left), ("r.txt", right)],
+        &["l.txt", "r.txt"],
+    );
+    app.window.set_opt_word_wrap(true);
+    app.window.invoke_toggle_word_wrap();
+    lay_out(&app);
+    app
+}
+
+/// 描画の無いテストでは、要素を問い合わせたときにリストの配置が進む。
+fn lay_out(app: &App) {
+    for _ in 0..30 {
+        app.settle();
+        app.rows(Pane::Left);
+    }
+}
+
+/// 本文が `text` の行が画面の中に見えているか。
+fn on_screen(app: &App, text: &str) -> bool {
+    let height = app.window.window().size().to_logical(1.0).height;
+    app.rows(Pane::Left).iter().any(|row| {
+        let y = row.absolute_position().y;
+        row.accessible_value().as_deref() == Some(text) && y > 0.0 && y < height - 20.0
+    })
+}
+
+// テスト用の描画は折り返しを計算しない（text_size が常に 1 行分の高さを返す）ので、
+// 高さがまちまちなときの表示と移動は、実際の画面で確かめること。
+
+#[test]
+fn word_wrap_jumps_keep_the_difference_visible() {
+    // What: 折り返し表示でも、近い差分と遠い差分への移動で目的の行が画面に入る。
+    let diffs = [5, 40, 300, 590];
+    let mut left = String::new();
+    let mut right = String::new();
+    for i in 0..600 {
+        let mark = if diffs.contains(&i) { "L" } else { "s" };
+        left += &format!("{mark}{i}\n");
+        right += &format!("s{i}\n");
+    }
+    let app = open_wrapped("wrap-jump", &left, &right);
+    for (step, expected) in [(1, 1), (1, 2), (1, 3), (-1, 2), (-1, 1), (-1, 0)] {
+        if step > 0 {
+            app.window.invoke_next_diff();
+        } else {
+            app.window.invoke_prev_diff();
+        }
+        lay_out(&app);
+        let line = format!("L{}", diffs[expected]);
+        assert!(on_screen(&app, &line), "差分 {expected}");
+    }
+}
+
+#[test]
+fn word_wrap_toggle_stays_on_the_current_difference() {
+    // What: 折り返しの切り替えを往復しても、現在の差分が画面に残る。
+    let mut left = String::new();
+    let mut right = String::new();
+    for i in 0..600 {
+        left += &format!("{}{i}\n", if i == 400 { "L" } else { "s" });
+        right += &format!("s{i}\n");
+    }
+    let app = open_wrapped("wrap-toggle", &left, &right);
+    for wrap in [true, false, true] {
+        app.window.set_opt_word_wrap(wrap);
+        app.window.invoke_toggle_word_wrap();
+        lay_out(&app);
+        assert!(on_screen(&app, "L400"), "word_wrap={wrap}");
+    }
+}
+
+#[test]
+fn word_wrap_diff_only_shows_a_line_inserted_on_the_right() {
+    // What: Diff Only でも、右ペインで Enter して増えた行は隠れない（左はゴースト行）。
+    let app = open_wrapped("wrap-diff-only", "a\nx\n", "a\ny\n");
+    app.window.set_opt_diff_only(true);
+    lay_out(&app);
+    app.click_line(Pane::Right, "y");
+    app.cursor_to_end();
+    app.press(&[], Key::Return);
+    lay_out(&app);
+    app.type_text("new");
+    lay_out(&app);
+    assert!(on_screen_right(&app, "new"));
+}
+
+/// 右ペインで、本文が `text` の行に高さがあり画面の中にあるか。
+fn on_screen_right(app: &App, text: &str) -> bool {
+    app.rows(Pane::Right)
+        .iter()
+        .any(|row| row.accessible_value().as_deref() == Some(text) && row.size().height > 0.0)
+}
+
+#[test]
+fn word_wrap_edit_saves_without_added_line_breaks() {
+    // What: 折り返された行を編集して保存しても、ファイルに改行は増えない。
+    let long = "word ".repeat(100);
+    let app = open_wrapped("wrap-save", &format!("{long}\nb\n"), "x\nb\n");
+    app.click_line(Pane::Left, &long);
+    app.type_text("Z");
+    save_left(&app);
+    let saved = app.file("l.txt");
+    assert_eq!(saved.lines().count(), 2);
+    assert!(saved.contains('Z'));
+}
+
+#[test]
+fn word_wrap_setting_survives_restart() {
+    // What: 折り返しの設定は再起動しても残る。
+    let mut app = open_wrapped("wrap-restart", LEFT, RIGHT);
+    app.restart(&["l.txt", "r.txt"]);
+    assert!(app.window.get_opt_word_wrap());
+}

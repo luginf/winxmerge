@@ -42,6 +42,8 @@ component DiffLineRow inherits Rectangle {
     in property <string> word-diff: "";
     in property <bool> is-search-match: false;
     in property <bool> is-selected: false;
+    // Height needed to show the whole text once wrapped
+    out property <length> needed-height: max((root.text-font-size + 2) * 1px, body.preferred-height);
 
     callback line-clicked(int);
     callback row-clicked(/* row-index */ int);
@@ -102,11 +104,12 @@ component DiffLineRow inherits Rectangle {
             background: line-no-touch.has-hover && diff-idx >= 0 ? Palette.background.darker(0.08) : transparent;
 
             Text {
+                height: parent.height;
                 text: line-no;
                 font-size: 12px;
                 color: Palette.foreground.transparentize(0.5);
                 horizontal-alignment: right;
-                vertical-alignment: center;
+                vertical-alignment: root.word-wrap-mode ? top : center;
                 font-family: "monospace";
             }
 
@@ -127,7 +130,7 @@ component DiffLineRow inherits Rectangle {
         }
 
         // Text content
-        VerticalLayout {
+        body := VerticalLayout {
             spacing: 0;
 
             property <color> text-color: highlight-type == 0 ? ThemeColors.hl-keyword :
@@ -156,7 +159,8 @@ component DiffLineRow inherits Rectangle {
             // but collapsed/hidden when not editable.
             ti := TextInput {
                 visible: root.editable;
-                height: root.editable ? (root.text-font-size + 2) * 1px : 0;
+                height: !root.editable ? 0px : root.word-wrap-mode ? self.preferred-height : (root.text-font-size + 2) * 1px;
+                wrap: root.word-wrap-mode ? word-wrap : no-wrap;
                 text: root.text;
                 font-size: root.text-font-size * 1px;
                 font-family: "monospace";
@@ -211,6 +215,45 @@ component LocationPane inherits Rectangle {
     }
 }
 
+component PaneTitle inherits Rectangle {
+    in property <string> title;
+
+    horizontal-stretch: 1;
+    min-width: 80px;
+    background: Palette.background.darker(0.05);
+    border-color: Palette.border;
+    border-width: 1px;
+    HorizontalLayout {
+        padding-left: 8px;
+        Text {
+            text: root.title;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+component PaneHeader inherits HorizontalLayout {
+    in property <string> left-title;
+    in property <string> right-title;
+    in property <bool> location-pane-spacer;
+
+    height: 28px;
+
+    PaneTitle { title: root.left-title; }
+    PaneTitle { title: root.right-title; }
+
+    // Spacer for location pane (must match LocationPane width: 12px)
+    if root.location-pane-spacer : Rectangle {
+        width: 12px;
+        background: Palette.background.darker(0.05);
+        border-color: Palette.border;
+        border-width: 1px;
+    }
+}
+
 export component DiffView inherits Rectangle {
     in property <string> left-title: "Left";
     in property <string> right-title: "Right";
@@ -244,6 +287,28 @@ export component DiffView inherits Rectangle {
     in-out property <length> scroll-y <=> left-list.viewport-y;
     // Right list scroll — exposed so we can detect user-initiated right-pane scroll
     in-out property <length> right-scroll-y <=> right-list.viewport-y;
+
+    // Row to show once the view exists (-1 = none), set when word wrap is turned off.
+    // The first layout of a new list resets its position, so apply it until it holds.
+    in-out property <int> scroll-row: -1;
+    property <int> scroll-tries: 0;
+
+    Timer {
+        interval: 100ms;
+        running: root.scroll-row >= 0;
+        triggered => {
+            let wanted = -(Math.max(0, root.scroll-row - 3) * root.line-height);
+            root.scroll-tries += 1;
+            // Near the end the list stops short of the wanted position, by less than a screen
+            if root.scroll-tries > 5 || (root.scroll-tries > 1 && abs((left-list.viewport-y - wanted) / 1px) < left-list.visible-height / 1px) {
+                root.scroll-row = -1;
+                root.scroll-tries = 0;
+            } else {
+                left-list.viewport-y = wanted;
+                right-list.viewport-y = wanted;
+            }
+        }
+    }
 
     // Bidirectional sync: left → right (skip if already equal to avoid loops)
     changed scroll-y => {
@@ -303,53 +368,10 @@ export component DiffView inherits Rectangle {
     // Splitter ratio (0.0 to 1.0)
 
     VerticalLayout {
-        // Header
-        HorizontalLayout {
-            height: 28px;
-
-            Rectangle {
-                horizontal-stretch: 1;
-                min-width: 80px;
-                background: Palette.background.darker(0.05);
-                border-color: Palette.border;
-                border-width: 1px;
-                HorizontalLayout {
-                    padding-left: 8px;
-                    Text {
-                        text: left-title;
-                        font-size: 12px;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                        overflow: elide;
-                    }
-                }
-            }
-
-            Rectangle {
-                horizontal-stretch: 1;
-                min-width: 80px;
-                background: Palette.background.darker(0.05);
-                border-color: Palette.border;
-                border-width: 1px;
-                HorizontalLayout {
-                    padding-left: 8px;
-                    Text {
-                        text: right-title;
-                        font-size: 12px;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                        overflow: elide;
-                    }
-                }
-            }
-
-            // Spacer for location pane (must match LocationPane width: 12px)
-            if root.left-lines.length > 0 && root.show-location-pane : Rectangle {
-                width: 12px;
-                background: Palette.background.darker(0.05);
-                border-color: Palette.border;
-                border-width: 1px;
-            }
+        PaneHeader {
+            left-title: root.left-title;
+            right-title: root.right-title;
+            location-pane-spacer: root.left-lines.length > 0 && root.show-location-pane;
         }
 
         // Diff content
@@ -466,6 +488,260 @@ export component DiffView inherits Rectangle {
             }
 
             // Location pane (minimap) — uses left-lines as reference model
+            if root.left-lines.length > 0 && root.show-location-pane : LocationPane {
+                lines: root.left-lines;
+                current-diff-index: root.current-diff-index;
+            }
+        }
+    }
+}
+
+// Reports repeatedly the row holding it, once it is instantiated
+component RowProbe inherits Rectangle {
+    callback located();
+
+    Timer {
+        interval: 40ms;
+        triggered => { root.located(); }
+    }
+}
+
+// Word-wrap variant of DiffView. A single list holds both panes, so that a pair of
+// lines always shares one height: two lists with variable row heights cannot be kept aligned.
+export component WrapDiffView inherits Rectangle {
+    in property <string> left-title: "Left";
+    in property <string> right-title: "Right";
+    in property <[PaneLineData]> left-lines;
+    in property <[PaneLineData]> right-lines;
+    in property <int> current-diff-index: -1;
+
+    in property <bool> context-menu-enabled: true;
+    in property <bool> show-line-numbers: true;
+    in property <int> editor-font-size: 13;
+    in property <int> editor-tab-width: 4;
+    in property <bool> inline-edit-enabled: false;
+    in property <bool> show-location-pane: true;
+    in property <bool> show-word-diff: true;
+    in property <bool> diff-only-mode: false;
+    // 0=All, 1=Added, 2=Removed, 3=Modified, 4=Moved
+    in property <int> diff-status-filter: 0;
+    // Row index to focus in the edit TextInput (-1 = none)
+    in-out property <int> edit-focus-row: -1;
+    in-out property <int> edit-focus-right-row: -1;
+    // Set to true when backspace moves focus to previous line (cursor should go to end)
+    in-out property <bool> focus-left-at-end: false;
+    in-out property <bool> focus-right-at-end: false;
+
+    accessible-role: list;
+    accessible-label: "File difference view";
+
+    in-out property <length> scroll-y <=> rows-list.viewport-y;
+
+    callback copy-to-right(/* diff-index */ int);
+    callback copy-to-left(/* diff-index */ int);
+    callback select-diff(/* diff-index */ int);
+    callback edit-left-line(/* line-index */ int, /* new-text */ string);
+    callback edit-right-line(/* line-index */ int, /* new-text */ string);
+    callback insert-line-after(/* line-index */ int, /* is-left */ bool, /* byte-offset */ int);
+    callback delete-line(/* line-index */ int, /* is-left */ bool);
+    callback move-focus-up(/* line-index */ int, /* is-left */ bool);
+    callback move-focus-down(/* line-index */ int, /* is-left */ bool);
+    callback next-diff();
+    callback prev-diff();
+    callback copy-left-text();
+    callback copy-right-text();
+    callback row-shift-clicked(/* row-index */ int);
+    callback drag-select-start(/* row-index */ int);
+    callback drag-select-move(/* row-index */ int);
+    callback drag-select-end();
+    callback copy-selection-to-right();
+    callback copy-selection-to-left();
+
+    // Set to bring that row into view; back to -1 once done. It may be set before this view exists.
+    in-out property <int> scroll-row: -1;
+    property <int> ticks: 0;
+    property <int> misses: 0;
+    property <bool> located: false;
+    property <bool> aligned: false;
+
+    changed scroll-row => { root.restart-seek(); }
+    init => { root.restart-seek(); }
+
+    function restart-seek() {
+        root.ticks = 0;
+        root.misses = 0;
+        root.located = false;
+        root.aligned = false;
+    }
+
+    // The list only estimates positions when heights differ. While the target row is not
+    // instantiated, jump by the mean height. If that keeps missing, go to the far end first:
+    // a long jump makes the list seek by index, which is exact.
+    // The interval leaves time for the list to lay out again between two steps.
+    Timer {
+        interval: 100ms;
+        running: root.scroll-row >= 0;
+        triggered => {
+            root.ticks += 1;
+            if root.ticks > 12 || root.left-lines.length == 0 {
+                root.scroll-row = -1;
+            } else if !root.located {
+                root.misses += 1;
+                if Math.mod(root.misses, 3) == 0 {
+                    rows-list.viewport-y = root.scroll-row * 2 > root.left-lines.length ? 0px : rows-list.visible-height - rows-list.viewport-height;
+                } else {
+                    rows-list.viewport-y = -(rows-list.viewport-height / root.left-lines.length) * (root.scroll-row + 0.5);
+                }
+            }
+            root.located = false;
+        }
+    }
+
+    // Called while the target row is instantiated: move it 3 lines below the top.
+    // `offset` is the row position inside the scrolled content, without viewport-y.
+    function align-target(offset: length) {
+        root.located = true;
+        let line = (root.editor-font-size + 2) * 1px;
+        let on-screen = offset + rows-list.viewport-y;
+        // One adjustment is enough as long as the row ends up in view
+        if root.aligned && on-screen > -1px && on-screen < rows-list.visible-height - line {
+            root.scroll-row = -1;
+        } else {
+            root.aligned = true;
+            rows-list.viewport-y = min(0px, line * 3 - offset);
+        }
+    }
+
+    border-color: Palette.border;
+    border-width: 1px;
+
+    VerticalLayout {
+        PaneHeader {
+            left-title: root.left-title;
+            right-title: root.right-title;
+            location-pane-spacer: root.left-lines.length > 0 && root.show-location-pane;
+        }
+
+        HorizontalLayout {
+            Rectangle {
+                horizontal-stretch: 1;
+                min-width: 160px;
+
+                if root.context-menu-enabled : ContextMenuArea {
+                    x: 0px;
+                    width: parent.width / 2;
+                    Menu {
+                        title: @tr("Context");
+                        MenuItem { title: @tr("Copy to Right →"); enabled: root.current-diff-index >= 0; activated => { root.copy-to-right(root.current-diff-index); } }
+                        MenuItem { title: @tr("← Copy to Left"); enabled: root.current-diff-index >= 0; activated => { root.copy-to-left(root.current-diff-index); } }
+                        MenuSeparator {}
+                        MenuItem { title: @tr("Copy Selection →"); activated => { root.copy-selection-to-right(); } }
+                        MenuItem { title: @tr("← Copy Selection"); activated => { root.copy-selection-to-left(); } }
+                        MenuSeparator {}
+                        MenuItem { title: @tr("Copy Text"); activated => { root.copy-left-text(); } }
+                        MenuSeparator {}
+                        MenuItem { title: @tr("Next Difference"); activated => { root.next-diff(); } }
+                        MenuItem { title: @tr("Previous Difference"); activated => { root.prev-diff(); } }
+                    }
+                }
+                if root.context-menu-enabled : ContextMenuArea {
+                    x: parent.width / 2;
+                    width: parent.width / 2;
+                    Menu {
+                        title: @tr("Context");
+                        MenuItem { title: @tr("← Copy to Left"); enabled: root.current-diff-index >= 0; activated => { root.copy-to-left(root.current-diff-index); } }
+                        MenuItem { title: @tr("Copy to Right →"); enabled: root.current-diff-index >= 0; activated => { root.copy-to-right(root.current-diff-index); } }
+                        MenuSeparator {}
+                        MenuItem { title: @tr("← Copy Selection"); activated => { root.copy-selection-to-left(); } }
+                        MenuItem { title: @tr("Copy Selection →"); activated => { root.copy-selection-to-right(); } }
+                        MenuSeparator {}
+                        MenuItem { title: @tr("Copy Text"); activated => { root.copy-right-text(); } }
+                        MenuSeparator {}
+                        MenuItem { title: @tr("Next Difference"); activated => { root.next-diff(); } }
+                        MenuItem { title: @tr("Previous Difference"); activated => { root.prev-diff(); } }
+                    }
+                }
+
+                rows-list := ListView {
+                    viewport-width: self.visible-width;
+                    for unused[idx] in root.left-lines: Rectangle {
+                        // A ghost line is Equal: the pair stays visible if either side differs
+                        property <int> status: root.left-lines[idx].status != 0 ? root.left-lines[idx].status : root.right-lines[idx].status;
+                        height: (root.diff-only-mode || root.diff-status-filter != 0) && self.status == 0 ? 0px
+                              : root.diff-status-filter != 0 && self.status != 0 && self.status != root.diff-status-filter ? 0px
+                              : max(left-cell.needed-height, right-cell.needed-height);
+                        clip: true;
+
+                    left-cell := DiffLineRow {
+                        property <PaneLineData> line: root.left-lines[idx];
+                        x: 0px;
+                        width: parent.width / 2;
+                        height: parent.height;
+                        line-no: line.line-no;
+                        text: line.text;
+                        status: line.status;
+                        row-index: idx;
+                        is-current: line.diff-index >= 0 && line.diff-index == root.current-diff-index;
+                        is-search-match: line.is-search-match;
+                        is-selected: line.is-selected;
+                        highlight-type: line.highlight;
+                        diff-idx: line.diff-index;
+                        show-line-no: root.show-line-numbers;
+                        text-font-size: root.editor-font-size;
+                        word-diff: root.show-word-diff ? line.word-diff : "";
+                        editable: root.inline-edit-enabled;
+                        word-wrap-mode: true;
+                        force-focus: root.inline-edit-enabled && idx == root.edit-focus-row;
+                        focus-at-end: root.focus-left-at-end;
+                        line-clicked(didx) => { root.select-diff(didx); }
+                        row-clicked(ridx) => { root.drag-select-start(ridx); }
+                        row-shift-clicked(ridx) => { root.row-shift-clicked(ridx); }
+                        text-edited(new-text) => { root.edit-left-line(idx, new-text); }
+                        return-pressed(off) => { root.insert-line-after(idx, true, off); }
+                        focus-applied => { root.edit-focus-row = -1; root.focus-left-at-end = false; }
+                        backspace-at-start => { root.focus-left-at-end = true; root.delete-line(idx, true); }
+                        move-up => { root.move-focus-up(idx, true); }
+                        move-down => { root.move-focus-down(idx, true); }
+                    }
+                    right-cell := DiffLineRow {
+                        property <PaneLineData> line: root.right-lines[idx];
+                        x: parent.width / 2;
+                        width: parent.width / 2;
+                        height: parent.height;
+                        line-no: line.line-no;
+                        text: line.text;
+                        status: line.status;
+                        row-index: idx;
+                        is-current: line.diff-index >= 0 && line.diff-index == root.current-diff-index;
+                        is-search-match: line.is-search-match;
+                        is-selected: line.is-selected;
+                        highlight-type: line.highlight;
+                        diff-idx: line.diff-index;
+                        show-line-no: root.show-line-numbers;
+                        text-font-size: root.editor-font-size;
+                        word-diff: root.show-word-diff ? line.word-diff : "";
+                        editable: root.inline-edit-enabled;
+                        word-wrap-mode: true;
+                        force-focus: root.inline-edit-enabled && idx == root.edit-focus-right-row;
+                        focus-at-end: root.focus-right-at-end;
+                        line-clicked(didx) => { root.select-diff(didx); }
+                        row-clicked(ridx) => { root.drag-select-start(ridx); }
+                        row-shift-clicked(ridx) => { root.row-shift-clicked(ridx); }
+                        text-edited(new-text) => { root.edit-right-line(idx, new-text); }
+                        return-pressed(off) => { root.insert-line-after(idx, false, off); }
+                        focus-applied => { root.edit-focus-right-row = -1; root.focus-right-at-end = false; }
+                        backspace-at-start => { root.focus-right-at-end = true; root.delete-line(idx, false); }
+                        move-up => { root.move-focus-up(idx, false); }
+                        move-down => { root.move-focus-down(idx, false); }
+                    }
+
+                        if idx == root.scroll-row : RowProbe {
+                            located => { root.align-target(parent.absolute-position.y - rows-list.absolute-position.y); }
+                        }
+                    }
+                }
+            }
+
             if root.left-lines.length > 0 && root.show-location-pane : LocationPane {
                 lines: root.left-lines;
                 current-diff-index: root.current-diff-index;

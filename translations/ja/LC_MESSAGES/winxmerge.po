@@ -102,6 +102,12 @@ msgstr "✓ 行番号"
 msgid "  Line Numbers"
 msgstr "  行番号"
 
+msgid "✓ Word Wrap"
+msgstr "✓ 右端で折り返す"
+
+msgid "  Word Wrap"
+msgstr "  右端で折り返す"
+
 msgid "✓ Location Pane"
 msgstr "✓ ロケーションペイン"
 
