@@ -82,7 +82,7 @@ export component OptionsDialog inherits Rectangle {
     in-out property <string> opt-text-color: "";
     in-out property <string> opt-background-color: "";
 
-    // Language: 0=English, 1=Japanese
+    // Language: 0=English, 1=Japanese, 2=French
     in-out property <int> opt-language: 0;
 
     // Filters (pipe-separated for multiple rules)
@@ -184,7 +184,7 @@ export component OptionsDialog inherits Rectangle {
                     }
                     ComboBox {
                         width: 120px;
-                        model: ["English", "日本語"];
+                        model: ["English", "日本語", "Français"];
                         current-index: root.opt-language;
                         selected(val) => { root.opt-language = self.current-index; }
                     }

@@ -55,7 +55,7 @@ pub struct AppSettings {
     #[serde(default)]
     pub background_color: String,
 
-    // Language: "en", "ja"
+    // Language: "en", "ja", "fr"
     #[serde(default = "default_language")]
     pub language: String,
 

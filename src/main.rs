@@ -209,9 +209,12 @@ fn setup_app(
         window.set_opt_text_color(SharedString::from(s.text_color.as_str()));
         window.set_opt_background_color(SharedString::from(s.background_color.as_str()));
         apply_editor_colors(&window);
-        let lang_index = if s.language == "ja" { 1 } else { 0 };
+        let (lang_index, lang_code) = match s.language.as_str() {
+            "ja" => (1, "ja"),
+            "fr" => (2, "fr"),
+            _ => (0, ""),
+        };
         window.set_opt_language(lang_index);
-        let lang_code = if s.language == "ja" { "ja" } else { "" };
         if let Err(e) = slint::select_bundled_translation(lang_code) {
             eprintln!("Translation init error: {}", e);
         }

@@ -47,12 +47,16 @@ pub fn apply_options(window: &MainWindow, state: &mut AppState, settings: &mut A
     settings.text_color = window.get_opt_text_color().to_string();
     settings.background_color = window.get_opt_background_color().to_string();
     apply_editor_colors(window);
-    settings.language = if window.get_opt_language() == 1 {
-        "ja".to_string()
-    } else {
-        "en".to_string()
+    settings.language = match window.get_opt_language() {
+        1 => "ja",
+        2 => "fr",
+        _ => "en",
+    }
+    .to_string();
+    let lang_code = match settings.language.as_str() {
+        "en" => "",
+        code => code,
     };
-    let lang_code = if settings.language == "ja" { "ja" } else { "" };
     if let Err(e) = slint::select_bundled_translation(lang_code) {
         eprintln!("Translation error: {}", e);
     }

@@ -1,5 +1,5 @@
-//! ui/**/*.slint の @tr("...") がすべて ja の po に msgid として存在することを確認する。
-//! 無いと日本語 UI に原文が混ざる (CLAUDE.md Gotcha 7)。
+//! ui/**/*.slint の @tr("...") がすべて ja と fr の po に msgid として存在することを確認する。
+//! 無いと翻訳した UI に原文が混ざる (CLAUDE.md Gotcha 7)。
 
 use std::fs;
 use std::path::Path;
@@ -34,8 +34,14 @@ fn tr_literals(src: &str) -> Vec<String> {
 }
 
 #[test]
-fn all_tr_strings_have_ja_msgid() {
-    let po = fs::read_to_string("translations/ja/LC_MESSAGES/winxmerge.po").unwrap();
+fn all_tr_strings_have_a_msgid_in_every_language() {
+    for lang in ["ja", "fr"] {
+        check(lang);
+    }
+}
+
+fn check(lang: &str) {
+    let po = fs::read_to_string(format!("translations/{lang}/LC_MESSAGES/winxmerge.po")).unwrap();
     // 行頭 `msgid "..."` のみ対象 (コメントアウトされた行は除外)
     let msgids: Vec<&str> = po
         .lines()
@@ -51,5 +57,8 @@ fn all_tr_strings_have_ja_msgid() {
         .collect();
     missing.sort();
     missing.dedup();
-    assert!(missing.is_empty(), "ja po に msgid が無い @tr: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "{lang} po に msgid が無い @tr: {missing:?}"
+    );
 }

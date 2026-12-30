@@ -1,0 +1,980 @@
+# French translation for WinXMerge
+# This file is distributed under the same license as the winxmerge package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: winxmerge 0.62.0\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Discard"
+msgstr "Abandonner"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "You have unsaved changes. Discard and continue?"
+msgstr "Des modifications ne sont pas enregistrées. Les abandonner et continuer ?"
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "New Tab"
+msgstr "Nouvel onglet"
+
+msgid "New Compare..."
+msgstr "Nouvelle comparaison..."
+
+msgid "Open Project..."
+msgstr "Ouvrir un projet..."
+
+msgid "Open Left File..."
+msgstr "Ouvrir le fichier de gauche..."
+
+msgid "Open Right File..."
+msgstr "Ouvrir le fichier de droite..."
+
+msgid "Open Left Folder..."
+msgstr "Ouvrir le dossier de gauche..."
+
+msgid "Open Right Folder..."
+msgstr "Ouvrir le dossier de droite..."
+
+msgid "Save Left"
+msgstr "Enregistrer la gauche"
+
+msgid "Save Middle"
+msgstr "Enregistrer le milieu"
+
+msgid "Save Right"
+msgstr "Enregistrer la droite"
+
+msgid "Save Project..."
+msgstr "Enregistrer le projet..."
+
+msgid "Export HTML Report..."
+msgstr "Exporter un rapport HTML..."
+
+msgid "Edit"
+msgstr "Édition"
+
+msgid "Undo"
+msgstr "Annuler"
+
+msgid "Redo"
+msgstr "Rétablir"
+
+msgid "Find / Replace..."
+msgstr "Rechercher / Remplacer..."
+
+msgid "Options..."
+msgstr "Options..."
+
+msgid "View"
+msgstr "Affichage"
+
+msgid "Hide Toolbar"
+msgstr "Masquer la barre d'outils"
+
+msgid "Show Toolbar"
+msgstr "Afficher la barre d'outils"
+
+msgid "✓ Toolbar"
+msgstr "✓ Barre d'outils"
+
+msgid "  Toolbar"
+msgstr "  Barre d'outils"
+
+msgid "✓ Line Numbers"
+msgstr "✓ Numéros de ligne"
+
+msgid "  Line Numbers"
+msgstr "  Numéros de ligne"
+
+msgid "✓ Word Wrap"
+msgstr "✓ Retour à la ligne"
+
+msgid "  Word Wrap"
+msgstr "  Retour à la ligne"
+
+msgid "✓ Location Pane"
+msgstr "✓ Carte des différences"
+
+msgid "  Location Pane"
+msgstr "  Carte des différences"
+
+msgid "✓ Word Diff"
+msgstr "✓ Différences par mot"
+
+msgid "  Word Diff"
+msgstr "  Différences par mot"
+
+msgid "✓ Diff Detail Pane"
+msgstr "✓ Panneau de détail"
+
+msgid "  Diff Detail Pane"
+msgstr "  Panneau de détail"
+
+msgid "✓ Diff Only"
+msgstr "✓ Différences seules"
+
+msgid "  Diff Only"
+msgstr "  Différences seules"
+
+msgid "✓ Wrap Lines"
+msgstr "✓ Couper les longues lignes"
+
+msgid "  Wrap Lines"
+msgstr "  Couper les longues lignes"
+
+msgid "Zoom In"
+msgstr "Zoom avant"
+
+msgid "Zoom Out"
+msgstr "Zoom arrière"
+
+msgid "Reset Zoom"
+msgstr "Zoom par défaut"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Plugin error"
+msgstr "Erreur de greffon"
+
+msgid "✓ Ignore Whitespace"
+msgstr "✓ Ignorer les espaces"
+
+msgid "  Ignore Whitespace"
+msgstr "  Ignorer les espaces"
+
+msgid "✓ Ignore Case"
+msgstr "✓ Ignorer la casse"
+
+msgid "  Ignore Case"
+msgstr "  Ignorer la casse"
+
+msgid "Merge"
+msgstr "Fusion"
+
+msgid "Next Difference"
+msgstr "Différence suivante"
+
+msgid "Previous Difference"
+msgstr "Différence précédente"
+
+msgid "Copy Left to Right"
+msgstr "Copier de gauche à droite"
+
+msgid "Copy Right to Left"
+msgstr "Copier de droite à gauche"
+
+msgid "New..."
+msgstr "Nouveau..."
+
+msgid "< Back"
+msgstr "< Retour"
+
+msgid "Open Left..."
+msgstr "Ouvrir à gauche..."
+
+msgid "Open Right..."
+msgstr "Ouvrir à droite..."
+
+msgid "◀ Prev"
+msgstr "◀ Préc."
+
+msgid "Next ▶"
+msgstr "Suiv. ▶"
+
+msgid "Copy →"
+msgstr "Copier →"
+
+msgid "← Copy"
+msgstr "← Copier"
+
+msgid "Ignore WS"
+msgstr "Sans espaces"
+
+msgid "Ignore Case"
+msgstr "Ignorer la casse"
+
+msgid "Find:"
+msgstr "Rechercher :"
+
+msgid "Search text..."
+msgstr "Texte à rechercher..."
+
+msgid "Replace:"
+msgstr "Remplacer par :"
+
+msgid "Replace with..."
+msgstr "Texte de remplacement..."
+
+msgid "Replace"
+msgstr "Remplacer"
+
+msgid "Replace All"
+msgstr "Tout remplacer"
+
+msgid "Select files or folders to compare"
+msgstr "Choisissez les fichiers ou dossiers à comparer"
+
+msgid "● Modified"
+msgstr "● Modifié"
+
+msgid "Left file"
+msgstr "Fichier de gauche"
+
+msgid "Right file"
+msgstr "Fichier de droite"
+
+msgid "Left (Mine)"
+msgstr "Gauche (le mien)"
+
+msgid "Base"
+msgstr "Base"
+
+msgid "Right (Theirs)"
+msgstr "Droite (le leur)"
+
+msgid "Context"
+msgstr "Contexte"
+
+msgid "Compare as Hex"
+msgstr "Comparer en hexadécimal"
+
+msgid "Copy to Right →"
+msgstr "Copier à droite →"
+
+msgid "← Copy to Left"
+msgstr "← Copier à gauche"
+
+msgid "Copy Text"
+msgstr "Copier le texte"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Status"
+msgstr "État"
+
+msgid "Left Size"
+msgstr "Taille à gauche"
+
+msgid "Right Size"
+msgstr "Taille à droite"
+
+msgid "Left Modified"
+msgstr "Modifié à gauche"
+
+msgid "Right Modified"
+msgstr "Modifié à droite"
+
+msgid "Identical"
+msgstr "Identique"
+
+msgid "Different"
+msgstr "Différent"
+
+msgid "Left only"
+msgstr "À gauche seulement"
+
+msgid "Right only"
+msgstr "À droite seulement"
+
+msgid "Folder comparison"
+msgstr "Comparaison de dossiers"
+
+msgid "3-way merge"
+msgstr "Fusion à 3 voies"
+
+msgid "Left Folder:"
+msgstr "Dossier de gauche :"
+
+msgid "Left File:"
+msgstr "Fichier de gauche :"
+
+msgid "Select left folder..."
+msgstr "Choisir le dossier de gauche..."
+
+msgid "Select left file..."
+msgstr "Choisir le fichier de gauche..."
+
+msgid "Base File (common ancestor):"
+msgstr "Fichier de base (ancêtre commun) :"
+
+msgid "Select base file..."
+msgstr "Choisir le fichier de base..."
+
+msgid "Right Folder:"
+msgstr "Dossier de droite :"
+
+msgid "Right File:"
+msgstr "Fichier de droite :"
+
+msgid "Select right folder..."
+msgstr "Choisir le dossier de droite..."
+
+msgid "Select right file..."
+msgstr "Choisir le fichier de droite..."
+
+msgid "Browse..."
+msgstr "Parcourir..."
+
+msgid "Compare"
+msgstr "Comparer"
+
+msgid "Recent Comparisons"
+msgstr "Comparaisons récentes"
+
+msgid "Options"
+msgstr "Options"
+
+msgid "Appearance"
+msgstr "Apparence"
+
+msgid "Theme:"
+msgstr "Thème :"
+
+msgid "Language:"
+msgstr "Langue :"
+
+msgid "Ignore whitespace differences"
+msgstr "Ignorer les différences d'espacement"
+
+msgid "Ignore all whitespace (not just changes in amount)"
+msgstr "Ignorer tous les espaces (pas seulement leur nombre)"
+
+msgid "Ignore case differences"
+msgstr "Ignorer les différences de casse"
+
+msgid "Ignore blank lines"
+msgstr "Ignorer les lignes vides"
+
+msgid "Ignore line ending differences (CR/LF)"
+msgstr "Ignorer les fins de ligne (CR/LF)"
+
+msgid "Detect moved lines"
+msgstr "Détecter les lignes déplacées"
+
+msgid "Diff algorithm (2-way text):"
+msgstr "Algorithme de comparaison (texte à 2 voies) :"
+
+msgid "Automatic"
+msgstr "Automatique"
+
+msgid "Editor"
+msgstr "Éditeur"
+
+msgid "Show line numbers"
+msgstr "Afficher les numéros de ligne"
+
+msgid "Word wrap"
+msgstr "Retour à la ligne"
+
+msgid "Syntax highlighting"
+msgstr "Coloration syntaxique"
+
+msgid "Enable right-click context menu"
+msgstr "Activer le menu du clic droit"
+
+msgid "Font size:"
+msgstr "Taille de police :"
+
+msgid "Tab width:"
+msgstr "Largeur de tabulation :"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "Resolve"
+msgstr "Résoudre"
+
+msgid "First Difference"
+msgstr "Première différence"
+
+msgid "Last Difference"
+msgstr "Dernière différence"
+
+msgid "Navigate"
+msgstr "Naviguer"
+
+msgid "Go to..."
+msgstr "Aller à..."
+
+msgid "Go to"
+msgstr "Aller à"
+
+msgid "Line"
+msgstr "Ligne"
+
+msgid "Difference"
+msgstr "Différence"
+
+msgid "Number (1-{}):"
+msgstr "Numéro (1-{}) :"
+
+msgid "Line:"
+msgstr "Ligne :"
+
+msgid "Go"
+msgstr "Aller"
+
+msgid "Toggle Bookmark"
+msgstr "Poser / retirer un signet"
+
+msgid "Next Bookmark"
+msgstr "Signet suivant"
+
+msgid "Previous Bookmark"
+msgstr "Signet précédent"
+
+msgid "⏮ First"
+msgstr "⏮ Début"
+
+msgid "Last ⏭"
+msgstr "Fin ⏭"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Filters"
+msgstr "Filtres"
+
+msgid "Line filters (regex, pipe-separated for multiple rules):"
+msgstr "Filtres de lignes (expressions régulières, séparées par |) :"
+
+msgid "e.g. ^//.*|^#.*"
+msgstr "ex. : ^//.*|^#.*"
+
+msgid "Substitution filters (pipe-separated patterns → replacements):"
+msgstr "Filtres de substitution (motifs → remplacements, séparés par |) :"
+
+msgid "Pattern regex"
+msgstr "Motif (expression régulière)"
+
+msgid "Replacement text"
+msgstr "Texte de remplacement"
+
+msgid "Open Left in Editor"
+msgstr "Ouvrir la gauche dans l'éditeur"
+
+msgid "Open Right in Editor"
+msgstr "Ouvrir la droite dans l'éditeur"
+
+msgid "Rescan (F5)"
+msgstr "Recharger (F5)"
+
+msgid "Plugins"
+msgstr "Greffons"
+
+msgid "Run Plugin Command..."
+msgstr "Lancer une commande de greffon..."
+
+msgid "Auto-rescan files on change"
+msgstr "Recharger automatiquement les fichiers modifiés"
+
+msgid "Folder exclude patterns (semicolon-separated):"
+msgstr "Exclusions de dossiers (séparées par des points-virgules) :"
+
+msgid "e.g. *.log;build/;node_modules"
+msgstr "ex. : *.log;build/;node_modules"
+
+msgid "Export Patch (Unified Diff)..."
+msgstr "Exporter un correctif (diff unifié)..."
+
+msgid "Copy All Left Text"
+msgstr "Copier tout le texte de gauche"
+
+msgid "Copy All Right Text"
+msgstr "Copier tout le texte de droite"
+
+msgid "Current plugins:"
+msgstr "Greffons actuels :"
+
+msgid "Plugin name"
+msgstr "Nom du greffon"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Left"
+msgstr "Gauche"
+
+msgid "Right"
+msgstr "Droite"
+
+msgid "All →"
+msgstr "Tout →"
+
+msgid "← All"
+msgstr "← Tout"
+
+msgid "Copy Left to Right and Advance"
+msgstr "Copier de gauche à droite et avancer"
+
+msgid "Copy Right to Left and Advance"
+msgstr "Copier de droite à gauche et avancer"
+
+msgid "Copy All Left to Right"
+msgstr "Tout copier de gauche à droite"
+
+msgid "Copy All Right to Left"
+msgstr "Tout copier de droite à gauche"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Parent"
+msgstr "Dossier parent"
+
+msgid "Select left file"
+msgstr "Choisir le fichier de gauche"
+
+msgid "Select right file"
+msgstr "Choisir le fichier de droite"
+
+msgid "Select left folder"
+msgstr "Choisir le dossier de gauche"
+
+msgid "Select right folder"
+msgstr "Choisir le dossier de droite"
+
+msgid "Select base file"
+msgstr "Choisir le fichier de base"
+
+msgid "Do you want to save the modified files?"
+msgstr "Voulez-vous enregistrer les fichiers modifiés ?"
+
+msgid "Left File"
+msgstr "Fichier de gauche"
+
+msgid "Right File"
+msgstr "Fichier de droite"
+
+msgid "Base File"
+msgstr "Fichier de base"
+
+msgid "Untitled"
+msgstr "Sans titre"
+
+msgid "(No changes)"
+msgstr "(Aucune modification)"
+
+msgid "Save changes(S)"
+msgstr "Enregistrer(S)"
+
+msgid "Discard changes(D)"
+msgstr "Abandonner(D)"
+
+msgid "Save changes(A)"
+msgstr "Enregistrer(A)"
+
+msgid "Discard changes(C)"
+msgstr "Abandonner(C)"
+
+msgid "Discard All(R)"
+msgstr "Tout abandonner(R)"
+
+msgid "Unsaved Changes"
+msgstr "Modifications non enregistrées"
+
+msgid "There are unsaved changes. What would you like to do?"
+msgstr "Des modifications ne sont pas enregistrées. Que voulez-vous faire ?"
+
+msgid "This tab has unsaved changes. What would you like to do?"
+msgstr "Cet onglet contient des modifications non enregistrées. Que voulez-vous faire ?"
+
+msgid "Save(S)"
+msgstr "Enregistrer(S)"
+
+msgid "Don't Save(D)"
+msgstr "Ne pas enregistrer(D)"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Save..."
+msgstr "Enregistrer..."
+
+msgid "New(N)"
+msgstr "Nouveau(N)"
+
+msgid "New (3-pane)(N)"
+msgstr "Nouveau (3 panneaux)(N)"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "Table"
+msgstr "Tableau"
+
+msgid "Open(O)..."
+msgstr "Ouvrir(O)..."
+
+msgid "Recent Files or Folders(I)"
+msgstr "Fichiers ou dossiers récents(I)"
+
+msgid "Help"
+msgstr "Aide"
+
+msgid "Print..."
+msgstr "Imprimer..."
+
+msgid "Use Clipboard as Left"
+msgstr "Prendre le presse-papiers à gauche"
+
+msgid "Use Clipboard as Right"
+msgstr "Prendre le presse-papiers à droite"
+
+msgid "Export CSV..."
+msgstr "Exporter en CSV..."
+
+msgid "Export TSV..."
+msgstr "Exporter en TSV..."
+
+msgid "Export Excel (.xlsx)..."
+msgstr "Exporter en Excel (.xlsx)..."
+
+msgid "Export Folder Report..."
+msgstr "Exporter un rapport de dossier..."
+
+msgid "Export All Comments (CSV)..."
+msgstr "Exporter toutes les notes (CSV)..."
+
+msgid "Export All Comments (JSON)..."
+msgstr "Exporter toutes les notes (JSON)..."
+
+msgid "Filter:"
+msgstr "Filtre :"
+
+msgid "All"
+msgstr "Tout"
+
+msgid "Added (+)"
+msgstr "Ajouts (+)"
+
+msgid "Removed (-)"
+msgstr "Suppressions (-)"
+
+msgid "Modified (~)"
+msgstr "Modifications (~)"
+
+msgid "Moved (↕)"
+msgstr "Déplacements (↕)"
+
+msgid "Next Added"
+msgstr "Ajout suivant"
+
+msgid "Prev Added"
+msgstr "Ajout précédent"
+
+msgid "Next Removed"
+msgstr "Suppression suivante"
+
+msgid "Prev Removed"
+msgstr "Suppression précédente"
+
+msgid "Next Modified"
+msgstr "Modification suivante"
+
+msgid "Prev Modified"
+msgstr "Modification précédente"
+
+msgid "Copy Selection →"
+msgstr "Copier la sélection →"
+
+msgid "← Copy Selection"
+msgstr "← Copier la sélection"
+
+msgid "Note:"
+msgstr "Note :"
+
+msgid "Add a note for this diff block..."
+msgstr "Ajouter une note à ce bloc..."
+
+msgid "(No plugins configured)"
+msgstr "(Aucun greffon configuré)"
+
+msgid "File name:"
+msgstr "Nom du fichier :"
+
+msgid "Close Tab"
+msgstr "Fermer l'onglet"
+
+msgid "Move Tab Left"
+msgstr "Déplacer l'onglet à gauche"
+
+msgid "Move Tab Right"
+msgstr "Déplacer l'onglet à droite"
+
+msgid "Keyboard Shortcuts"
+msgstr "Raccourcis clavier"
+
+msgid "Navigation"
+msgstr "Navigation"
+
+msgid "New tab"
+msgstr "Nouvel onglet"
+
+msgid "Close tab"
+msgstr "Fermer l'onglet"
+
+msgid "Next tab"
+msgstr "Onglet suivant"
+
+msgid "Previous tab"
+msgstr "Onglet précédent"
+
+msgid "Open files"
+msgstr "Ouvrir des fichiers"
+
+msgid "Find/search"
+msgstr "Rechercher"
+
+msgid "Save left file"
+msgstr "Enregistrer le fichier de gauche"
+
+msgid "Save right file"
+msgstr "Enregistrer le fichier de droite"
+
+msgid "Next diff"
+msgstr "Différence suivante"
+
+msgid "Previous diff"
+msgstr "Différence précédente"
+
+msgid "First diff"
+msgstr "Première différence"
+
+msgid "Last diff"
+msgstr "Dernière différence"
+
+msgid "Scroll up one page"
+msgstr "Remonter d'une page"
+
+msgid "Scroll down one page"
+msgstr "Descendre d'une page"
+
+msgid "Copy block to right"
+msgstr "Copier le bloc à droite"
+
+msgid "Copy block to left"
+msgstr "Copier le bloc à gauche"
+
+msgid "Rescan/refresh"
+msgstr "Recharger"
+
+msgid "Increase font size"
+msgstr "Agrandir la police"
+
+msgid "Decrease font size"
+msgstr "Réduire la police"
+
+msgid "Toggle diff-only mode"
+msgstr "Afficher seulement les différences ou tout"
+
+msgid "Folder compare method:"
+msgstr "Méthode de comparaison des dossiers :"
+
+msgid "Full Contents"
+msgstr "Contenu complet"
+
+msgid "Quick Contents"
+msgstr "Contenu rapide"
+
+msgid "Binary Contents"
+msgstr "Contenu binaire"
+
+msgid "Modified Date"
+msgstr "Date de modification"
+
+msgid "Modified Date and Size"
+msgstr "Date et taille"
+
+msgid "File Size"
+msgstr "Taille"
+
+msgid "Existence"
+msgstr "Existence seule"
+
+msgid "Folder max depth (0 = unlimited):"
+msgstr "Profondeur maximale (0 = illimitée) :"
+
+msgid "Min file size (bytes, 0 = no limit):"
+msgstr "Taille minimale (octets, 0 = sans limite) :"
+
+msgid "Max file size (bytes, 0 = no limit):"
+msgstr "Taille maximale (octets, 0 = sans limite) :"
+
+msgid "Modified after (YYYY-MM-DD, empty = no filter):"
+msgstr "Modifié après (AAAA-MM-JJ, vide = sans filtre) :"
+
+msgid "Modified before (YYYY-MM-DD, empty = no filter):"
+msgstr "Modifié avant (AAAA-MM-JJ, vide = sans filtre) :"
+
+msgid "File Type"
+msgstr "Type de fichier"
+
+msgid "Delimiter(E)"
+msgstr "Séparateur(E)"
+
+msgid "User-defined delimiter(D)"
+msgstr "Séparateur personnalisé(D)"
+
+msgid "Quote character(Q)"
+msgstr "Caractère de citation(Q)"
+
+msgid "Treat newlines within quotes as values(A)"
+msgstr "Garder les sauts de ligne entre guillemets(A)"
+
+msgid "Row"
+msgstr "Ligne"
+
+msgid "Col"
+msgstr "Col."
+
+msgid "Cell"
+msgstr "Cellule"
+
+msgid "Changed"
+msgstr "Modifié"
+
+msgid "Left Value"
+msgstr "Valeur de gauche"
+
+msgid "Right Value"
+msgstr "Valeur de droite"
+
+msgid "Sheet"
+msgstr "Feuille"
+
+msgid "Sheet:"
+msgstr "Feuille :"
+
+msgid "Diff Panel"
+msgstr "Panneau des différences"
+
+msgid "Diff  (changed pixels in red, within tolerance in yellow, identical pixels in gray)"
+msgstr "Différences (pixels changés en rouge, dans la tolérance en jaune, identiques en gris)"
+
+msgid "Zoom:"
+msgstr "Zoom :"
+
+msgid "Fit"
+msgstr "Ajuster"
+
+msgid "Blend:"
+msgstr "Fondu :"
+
+msgid "Tolerance:"
+msgstr "Tolérance :"
+
+msgid "filename.txt"
+msgstr "nomdefichier.txt"
+
+msgid "Offset"
+msgstr "Position"
+
+msgid "Recompare As"
+msgstr "Recomparer comme"
+
+msgid "Hex"
+msgstr "Hex"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Preview: "
+msgstr "Aperçu : "
+
+msgid "Tab"
+msgstr "Tabulation"
+
+msgid "Check for Updates..."
+msgstr "Rechercher des mises à jour..."
+
+msgid "Check for Updates"
+msgstr "Recherche de mises à jour"
+
+msgid "Checking..."
+msgstr "Vérification..."
+
+msgid "Version {} is available (current: {})"
+msgstr "La version {} est disponible (actuelle : {})"
+
+msgid "You have the latest version ({})"
+msgstr "Vous avez la dernière version ({})"
+
+msgid "Could not connect to GitHub"
+msgstr "Connexion à GitHub impossible"
+
+msgid "Too many requests. Please try again later"
+msgstr "Trop de requêtes. Réessayez plus tard"
+
+msgid "Could not read the response from GitHub"
+msgstr "Réponse de GitHub illisible"
+
+msgid "Open release page"
+msgstr "Ouvrir la page de la version"
+
+msgid "Downloading version {}..."
+msgstr "Téléchargement de la version {}..."
+
+msgid "Version {} is ready. Restart to finish updating"
+msgstr "La version {} est prête. Redémarrez pour terminer la mise à jour"
+
+msgid "The update failed. The current version was not changed"
+msgstr "La mise à jour a échoué. La version actuelle n'a pas changé"
+
+msgid "To update from here, move the app to the Applications folder and open it again"
+msgstr "Pour mettre à jour d'ici, déplacez l'application dans le dossier Applications et rouvrez-la"
+
+msgid "Cannot update from here because the app's folder is not writable"
+msgstr "Mise à jour impossible : le dossier de l'application n'est pas accessible en écriture"
+
+msgid "This copy cannot be updated from here"
+msgstr "Cette copie ne peut pas être mise à jour d'ici"
+
+msgid "Download and update"
+msgstr "Télécharger et mettre à jour"
+
+msgid "Restart and update"
+msgstr "Redémarrer et mettre à jour"
+
+msgid "✓ Tooltips"
+msgstr "✓ Infobulles"
+
+msgid "  Tooltips"
+msgstr "  Infobulles"
+
+msgid "New Compare Type"
+msgstr "Type de comparaison"
+
+msgid "Previous Match"
+msgstr "Résultat précédent"
+
+msgid "Next Match"
+msgstr "Résultat suivant"
+
+msgid "Choose What to Save"
+msgstr "Choisir quoi enregistrer"
+
+msgid "Text color:"
+msgstr "Couleur du texte :"
+
+msgid "Background color:"
+msgstr "Couleur du fond :"
+
+msgid "Theme default"
+msgstr "Celle du thème"

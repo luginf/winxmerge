@@ -142,7 +142,7 @@ A cross-platform file diff comparison and merge tool inspired by WinMerge, built
 - Screen reader support for diff view and folder comparison
 
 ### Internationalization (i18n)
-- Japanese / English UI switching (Edit → Options... → Appearance → Language)
+- English / Japanese / French UI switching (Edit → Options... → Appearance → Language)
 - Full translation support for menus, toolbar, dialogs, and status bar
 
 ### Theme Switching
@@ -445,6 +445,7 @@ winxmerge/
 ├── scripts/
 │   └── build-macos-bundle.sh   # Build .app bundle with Finder extension
 ├── translations/               # Translation files (gettext .po)
+│   ├── fr/LC_MESSAGES/         # French translations
 │   └── ja/LC_MESSAGES/         # Japanese translations
 └── testdata/                   # Test sample files
 ```
