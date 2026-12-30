@@ -477,3 +477,13 @@ fn merge_arrows_work_when_only_differences_are_shown() {
     click_arrow(&app, TO_RIGHT, 2);
     assert_eq!(app.text(Pane::Right), "b1\ns1\nb2\ns2\na3\n");
 }
+
+#[test]
+fn merge_arrows_work_with_a_status_filter() {
+    // What: 状態フィルター中も、表示されている変更ブロックは矢印で写せる。
+    let app = open("arrow-filter");
+    app.window.set_diff_status_filter(3);
+    lay_out(&app);
+    click_arrow(&app, TO_RIGHT, 1);
+    assert_eq!(app.text(Pane::Right), "b1\ns1\na2\ns2\nb3\n");
+}

@@ -1178,7 +1178,7 @@ export component MainWindow inherits Window {
                     height: 32px;
                     visible: root.view-mode == 0 || root.view-mode == 3;
                     border-radius: 3px;
-                    background: save-dd-ta.has-hover ? Palette.background.darker(0.12) : transparent;
+                    background: save-dd-ta.has-hover && root.has-unsaved-changes ? Palette.background.darker(0.12) : transparent;
                     opacity: root.has-unsaved-changes ? 1.0 : 0.35;
                     Text {
                         text: "▾";
@@ -1188,8 +1188,17 @@ export component MainWindow inherits Window {
                         vertical-alignment: center;
                     }
                     save-dd-ta := TouchArea {
-                        enabled: root.has-unsaved-changes;
-                        clicked => { save-popup.show(); }
+                        // Greyed out, it must still report hovering for the tooltip
+                        clicked => {
+                            if root.has-unsaved-changes {
+                                Tooltip.text = "";
+                                save-popup.show();
+                            }
+                        }
+                    }
+                    property <bool> hovered: save-dd-ta.has-hover;
+                    changed hovered => {
+                        Tooltip.hover(self.hovered, @tr("Choose What to Save"), save-dd-ta.absolute-position.x, save-dd-ta.absolute-position.y + save-dd-ta.height);
                     }
                     save-popup := PopupWindow {
                         x: -32px;
