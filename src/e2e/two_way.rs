@@ -528,36 +528,44 @@ pub(super) fn top_line(app: &App, origin: f32) -> usize {
 #[test]
 fn page_keys_scroll_the_text_by_a_screen() {
     // What: PageDown / PageUp で 1 画面ずつ送る。行にカーソルがあっても、続けて押しても効く。
+    check_page_keys(false);
+}
+
+#[test]
+fn word_wrap_page_keys_scroll_the_text_by_a_screen() {
+    // What: 折り返し表示でも PageDown / PageUp が効く。
+    check_page_keys(true);
+}
+
+fn check_page_keys(wrap: bool) {
     let mut left = String::new();
     let mut right = String::new();
     for i in 0..600 {
         left += &format!("s{i}\n");
         right += &format!("{}{i}\n", if i == 500 { "R" } else { "s" });
     }
-    for wrap in [false, true] {
-        let app = App::launch(
-            &format!("page-keys-{wrap}"),
-            &[("l.txt", &left), ("r.txt", &right)],
-            &["l.txt", "r.txt"],
-        );
-        if wrap {
-            app.window.set_opt_word_wrap(true);
-            app.window.invoke_toggle_word_wrap();
-        }
-        lay_out(&app);
-        let origin = app.rows(Pane::Left)[0].absolute_position().y - 1.0;
-        app.click_line(Pane::Left, "s1");
-
-        app.press(&[], Key::PageDown);
-        let first = top_line(&app, origin);
-        app.press(&[], Key::PageDown);
-        let second = top_line(&app, origin);
-        assert!(first > 5, "word_wrap={wrap}: {first}");
-        assert!(second > first + 5, "word_wrap={wrap}: {first} {second}");
-
-        app.press(&[], Key::PageUp);
-        app.press(&[], Key::PageUp);
-        app.press(&[], Key::PageUp);
-        assert_eq!(top_line(&app, origin), 0, "word_wrap={wrap}");
+    let app = App::launch(
+        &format!("page-keys-{wrap}"),
+        &[("l.txt", &left), ("r.txt", &right)],
+        &["l.txt", "r.txt"],
+    );
+    if wrap {
+        app.window.set_opt_word_wrap(true);
+        app.window.invoke_toggle_word_wrap();
     }
+    lay_out(&app);
+    let origin = app.rows(Pane::Left)[0].absolute_position().y - 1.0;
+    app.click_line(Pane::Left, "s1");
+
+    app.press(&[], Key::PageDown);
+    let first = top_line(&app, origin);
+    app.press(&[], Key::PageDown);
+    let second = top_line(&app, origin);
+    assert!(first > 5, "word_wrap={wrap}: {first}");
+    assert!(second > first + 5, "word_wrap={wrap}: {first} {second}");
+
+    app.press(&[], Key::PageUp);
+    app.press(&[], Key::PageUp);
+    app.press(&[], Key::PageUp);
+    assert_eq!(top_line(&app, origin), 0, "word_wrap={wrap}");
 }
