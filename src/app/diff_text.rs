@@ -170,6 +170,7 @@ pub fn recompute_diff_from_text_with_highlights(
     left_highlights: &[i32],
     right_highlights: &[i32],
 ) {
+    let keep_view = std::mem::take(&mut state.keep_view);
     let tab_width = window.get_opt_tab_width().max(1) as usize;
     let line_count = left_text.lines().count().max(right_text.lines().count());
 
@@ -226,7 +227,39 @@ pub fn recompute_diff_from_text_with_highlights(
         left_highlights,
         right_highlights,
         tab_width,
+        keep_view,
     );
+}
+
+/// `rows` の内容を `model` に移す。行の増減は最初に違う行の位置で行う。
+fn adopt_rows(model: &VecModel<PaneLineData>, rows: &VecModel<PaneLineData>) {
+    let (old_len, new_len) = (model.row_count(), rows.row_count());
+    let same_line = |i: usize| {
+        model
+            .row_data(i)
+            .zip(rows.row_data(i))
+            .is_some_and(|(a, b)| {
+                a.text == b.text && a.line_no == b.line_no && a.is_ghost == b.is_ghost
+            })
+    };
+    let first_change = (0..old_len.min(new_len))
+        .find(|&i| !same_line(i))
+        .unwrap_or_else(|| old_len.min(new_len));
+    for _ in new_len..old_len {
+        model.remove(first_change);
+    }
+    for i in 0..new_len.saturating_sub(old_len) {
+        if let Some(row) = rows.row_data(first_change + i) {
+            model.insert(first_change + i, row);
+        }
+    }
+    for i in 0..new_len {
+        if let Some(row) = rows.row_data(i)
+            && model.row_data(i).as_ref() != Some(&row)
+        {
+            model.set_row_data(i, row);
+        }
+    }
 }
 
 /// Apply a computed `DiffResult` to the window and current tab state.
@@ -237,6 +270,7 @@ pub(super) fn apply_diff_result(
     left_highlights: &[i32],
     right_highlights: &[i32],
     tab_width: usize,
+    keep_view: bool,
 ) {
     let tab = state.current_tab_mut();
     tab.is_computing = false;
@@ -251,10 +285,21 @@ pub(super) fn apply_diff_result(
     let stats = compute_diff_stats(&result);
 
     // Build per-pane independent buffers (sole source of truth)
-    let (left_buf, right_buf) =
+    let (mut left_buf, mut right_buf) =
         build_pane_buffers_2way(&result, left_highlights, right_highlights, tab_width);
-    window.set_left_lines(ModelRc::from(left_buf.model.clone()));
-    window.set_right_lines(ModelRc::from(right_buf.model.clone()));
+    match (keep_view, &tab.left_buffer, &tab.right_buffer) {
+        // 画面のモデルをそのまま使う。差し替えると一覧がスクロール位置を失う
+        (true, Some(old_left), Some(old_right)) => {
+            adopt_rows(&old_left.model, &left_buf.model);
+            adopt_rows(&old_right.model, &right_buf.model);
+            left_buf.model = old_left.model.clone();
+            right_buf.model = old_right.model.clone();
+        }
+        _ => {
+            window.set_left_lines(ModelRc::from(left_buf.model.clone()));
+            window.set_right_lines(ModelRc::from(right_buf.model.clone()));
+        }
+    }
     let font_size = window.get_opt_font_size();
     let max_w = max_content_width_px(
         &[left_buf.model.clone(), right_buf.model.clone()],
@@ -379,6 +424,7 @@ pub fn apply_pending_diff_if_ready(window: &MainWindow, state: &mut AppState) {
         &p.left_highlights,
         &p.right_highlights,
         p.tab_width,
+        false,
     );
 }
 

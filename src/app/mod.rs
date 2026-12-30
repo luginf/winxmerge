@@ -300,6 +300,8 @@ pub struct AppState {
     pub folder_exclude_patterns: Vec<String>,
     /// Shared slot for background-computed diff results
     pub pending_diff: Arc<Mutex<Option<PendingDiffResult>>>,
+    /// 次の 2-way 再比較で画面の行モデルを使い回し、スクロール位置を保つ
+    pub keep_view: bool,
     #[cfg(unix)]
     pub update: UpdateProgress,
     /// 終了後に、準備済みの更新で入れ替えて起動し直す
@@ -314,6 +316,7 @@ impl AppState {
             active_tab: 0,
             folder_exclude_patterns: Vec::new(),
             pending_diff: Arc::new(Mutex::new(None)),
+            keep_view: false,
             #[cfg(unix)]
             update: UpdateProgress::default(),
             #[cfg(unix)]

@@ -487,3 +487,29 @@ fn merge_arrows_work_with_a_status_filter() {
     click_arrow(&app, TO_RIGHT, 1);
     assert_eq!(app.text(Pane::Right), "b1\ns1\na2\ns2\nb3\n");
 }
+
+/// 左ペインの画面の行を、上から順に本文で返す。
+fn left_rows(app: &App) -> Vec<String> {
+    lay_out(app);
+    app.rows(Pane::Left)
+        .iter()
+        .map(|row| row.accessible_value().unwrap_or_default().to_string())
+        .collect()
+}
+
+#[test]
+fn a_merge_which_removes_rows_updates_the_list_and_can_be_undone() {
+    // What: 行数が減るマージと取り消しで、画面の行が本文と一致し続ける (モデルは使い回す)。
+    let app = App::launch(
+        "arrow-shrink",
+        &[("l.txt", "s1\na\nb\nc\ns2\n"), ("r.txt", "s1\nz\ns2\n")],
+        &["l.txt", "r.txt"],
+    );
+    let before = left_rows(&app);
+    click_arrow(&app, TO_LEFT, 0);
+    assert_eq!(left_rows(&app), ["s1", "z", "s2"]);
+
+    app.window.invoke_undo();
+    assert_eq!(left_rows(&app), before);
+    assert_eq!(arrows(&app, TO_LEFT).len(), 1);
+}

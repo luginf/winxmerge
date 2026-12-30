@@ -286,6 +286,8 @@ component PaneTitle inherits Rectangle {
     in property <string> title;
 
     horizontal-stretch: 1;
+    // Equal halves whatever the lengths of the two titles, like the panes below
+    preferred-width: 0px;
     min-width: 80px;
     background: Palette.background.darker(0.05);
     border-color: Palette.border;

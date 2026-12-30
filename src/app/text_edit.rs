@@ -59,6 +59,7 @@ pub fn undo(window: &MainWindow, state: &mut AppState) {
     let Some(snapshot) = tab.undo_stack.pop() else {
         return;
     };
+    state.keep_view = true;
     recompute_diff_from_text(window, state, &snapshot.left_text, &snapshot.right_text);
 
     let tab = state.current_tab();
@@ -103,6 +104,7 @@ pub fn redo(window: &MainWindow, state: &mut AppState) {
     let Some(snapshot) = tab.redo_stack.pop() else {
         return;
     };
+    state.keep_view = true;
     recompute_diff_from_text(window, state, &snapshot.left_text, &snapshot.right_text);
 
     let tab = state.current_tab();
@@ -201,6 +203,7 @@ fn copy_block(window: &MainWindow, state: &mut AppState, diff_index: i32, to_rig
 
     mark_dirty(window, state);
 
+    state.keep_view = true;
     recompute_diff_from_text(window, state, &left_text, &right_text);
 
     window.set_can_undo(true);
@@ -242,6 +245,7 @@ fn copy_all_diffs(window: &MainWindow, state: &mut AppState, to_right: bool) {
     push_undo_snapshot(state);
     mark_dirty(window, state);
 
+    state.keep_view = true;
     recompute_diff_from_text(window, state, &left_text, &right_text);
 
     window.set_can_undo(true);
